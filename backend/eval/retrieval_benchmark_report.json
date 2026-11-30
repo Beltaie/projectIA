@@ -1,0 +1,324 @@
+{
+  "provider": "mock",
+  "embedding_dim": 1024,
+  "queries": 12,
+  "configs": {
+    "dense_only": {
+      "recall@5": 1.0,
+      "mrr": 0.854,
+      "latency_ms_avg": 5.6,
+      "per_query": [
+        {
+          "query": "Quels sont les frais de scolarité de la licence informatique ?",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais du cycle ingénieur GLID ?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "3addech tarif licence informatique?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 4
+        },
+        {
+          "query": "promotion étudiants boursiers 2026-2027",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "متى تبدأ دورة امتحانات يناير ؟",
+          "lang": "ar",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "when does the June exam session start?",
+          "lang": "en",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "inscription examens décembre",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chourta el 9oboul fi cycle préparatoire?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "moyenne minimale baccalauréat admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "concours cycle ingénieur admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "tuition fee finance licence ISB",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "métiers banque assurance finance",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        }
+      ]
+    },
+    "bm25_only": {
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "latency_ms_avg": 3.1,
+      "per_query": [
+        {
+          "query": "Quels sont les frais de scolarité de la licence informatique ?",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais du cycle ingénieur GLID ?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "3addech tarif licence informatique?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "promotion étudiants boursiers 2026-2027",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "متى تبدأ دورة امتحانات يناير ؟",
+          "lang": "ar",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "when does the June exam session start?",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "inscription examens décembre",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chourta el 9oboul fi cycle préparatoire?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "moyenne minimale baccalauréat admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "concours cycle ingénieur admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "tuition fee finance licence ISB",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "métiers banque assurance finance",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        }
+      ]
+    },
+    "hybrid_rrf": {
+      "recall@5": 1.0,
+      "mrr": 0.958,
+      "latency_ms_avg": 6.2,
+      "per_query": [
+        {
+          "query": "Quels sont les frais de scolarité de la licence informatique ?",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais du cycle ingénieur GLID ?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "3addech tarif licence informatique?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "promotion étudiants boursiers 2026-2027",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "متى تبدأ دورة امتحانات يناير ؟",
+          "lang": "ar",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "when does the June exam session start?",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "inscription examens décembre",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chourta el 9oboul fi cycle préparatoire?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "moyenne minimale baccalauréat admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "concours cycle ingénieur admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "tuition fee finance licence ISB",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "métiers banque assurance finance",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        }
+      ]
+    },
+    "hybrid_rrf_no_normalization": {
+      "recall@5": 1.0,
+      "mrr": 0.958,
+      "latency_ms_avg": 5.8,
+      "per_query": [
+        {
+          "query": "Quels sont les frais de scolarité de la licence informatique ?",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais du cycle ingénieur GLID ?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "3addech tarif licence informatique?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "promotion étudiants boursiers 2026-2027",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "متى تبدأ دورة امتحانات يناير ؟",
+          "lang": "ar",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "when does the June exam session start?",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "inscription examens décembre",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chourta el 9oboul fi cycle préparatoire?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "moyenne minimale baccalauréat admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "concours cycle ingénieur admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "tuition fee finance licence ISB",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "métiers banque assurance finance",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        }
+      ]
+    }
+  },
+  "note": "Mesures réelles produites par eval.retrieval_benchmark. Avec le provider mock, le dense mesure un recouvrement de tokens, pas une sémantique cross-lingue : relancer avec EMBEDDING_PROVIDER=bge-m3 pour les mesures sémantiques."
+}
