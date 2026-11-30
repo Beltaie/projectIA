@@ -14,7 +14,8 @@ def cosine(a, b):
 
 def test_mock_provider_is_deterministic_and_normalized():
     provider = MockEmbeddingProvider(dim=128)
-    first, second = provider.embed(["frais de scolarité IIT"])
+    first = provider.embed(["frais de scolarité IIT"])[0]
+    second = provider.embed(["frais de scolarité IIT"])[0]
     assert first == second
     assert len(first) == 128
     assert math.sqrt(sum(x * x for x in first)) == pytest.approx(1.0)
