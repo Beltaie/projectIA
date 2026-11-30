@@ -8,6 +8,7 @@ from models.catalog import (
     TuitionFee,
 )
 from models.chat import ChatMessage, ChatSession
+from models.document import Document, DocumentVersion, SyncJob
 from models.user import CandidateProfile, User
 from models.application import Application, ApplicationReview, InterviewSlot
 
@@ -26,4 +27,7 @@ __all__ = [
     "Application",
     "ApplicationReview",
     "InterviewSlot",
+    "Document",
+    "DocumentVersion",
+    "SyncJob",
 ]
