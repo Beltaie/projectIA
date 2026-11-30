@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     session_memory_cleanup_interval_seconds: int = Field(default=60, ge=1)
     document_storage_dir: str = "uploads/documents"
     document_max_upload_bytes: int = Field(default=20 * 1024 * 1024, ge=1)
+    embedding_provider: str = "mock"  # "mock" (tests/offline) or "bge-m3"
+    embedding_model_name: str = "BAAI/bge-m3"
+    embedding_dim: int = Field(default=1024, ge=1)
     cors_origins: list[str] = Field(
         default_factory=lambda: [
             "http://localhost:3000",
