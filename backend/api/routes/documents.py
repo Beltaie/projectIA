@@ -15,6 +15,7 @@ from models.document import Document, DocumentVersion, SyncJob
 from models.user import User
 from schemas.document import DocumentDetailOut, DocumentOut, SOURCE_TYPE_VALUES
 from services.auth_service import require_roles
+from services.sync_worker import SyncRunReport, process_pending_jobs
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 
@@ -69,6 +70,14 @@ async def upload_document(
     db.commit()
     db.refresh(document)
     return DocumentOut.model_validate(document)
+
+
+@router.post("/sync-jobs/run", response_model=SyncRunReport)
+def run_sync_jobs(
+    current_user: User = Depends(require_roles(MANAGER_ROLES)),
+    db: Session = Depends(get_db),
+):
+    return process_pending_jobs(db)
 
 
 @router.get("", response_model=List[DocumentOut])
