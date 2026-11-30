@@ -134,11 +134,34 @@ def run_benchmark() -> Dict:
             "latency_ms_avg": round(mean(latencies), 1),
             "per_query": per_query,
         }
+
+    subset_langs = {"tn", "arabizi", "ar"}
+    before_after = {}
+    for label, config_name in (
+        ("avant_sans_normalisation", "hybrid_rrf_no_normalization"),
+        ("apres_normalisation_alias", "hybrid_rrf"),
+    ):
+        entries = [
+            entry
+            for entry, spec in zip(report["configs"][config_name]["per_query"], queries)
+            if spec["lang"] in subset_langs
+        ]
+        before_after[label] = {
+            "queries": len(entries),
+            "recall@5": round(mean([1.0 if entry["hit"] else 0.0 for entry in entries]), 3),
+            "mrr": round(mean([1.0 / entry["rank"] if entry["rank"] else 0.0 for entry in entries]), 3),
+            "per_query": entries,
+        }
+    report["tunisian_subset_before_after"] = before_after
+
     REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
 
 
 if __name__ == "__main__":
+    import sys
+
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     output = run_benchmark()
     print(f"provider={output['provider']} dim={output['embedding_dim']} queries={output['queries']}")
     for config, metrics in output["configs"].items():
@@ -146,3 +169,8 @@ if __name__ == "__main__":
             f"{config:32s} recall@5={metrics['recall@5']:.3f} "
             f"mrr={metrics['mrr']:.3f} latency={metrics['latency_ms_avg']:.1f}ms"
         )
+    print("--- sous-ensemble tunisien (tn + arabizi + ar) : avant/après normalisation ---")
+    for label, metrics in output["tunisian_subset_before_after"].items():
+        print(f"{label:32s} recall@5={metrics['recall@5']:.3f} mrr={metrics['mrr']:.3f} ({metrics['queries']} requêtes)")
+        for entry in metrics["per_query"]:
+            print(f"    rank={entry['rank'] or '-'} hit={int(entry['hit'])} {entry['query']}")

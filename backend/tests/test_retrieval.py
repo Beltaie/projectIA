@@ -8,7 +8,7 @@ from models.catalog import Institution
 from models.document import Document, DocumentChunk, DocumentVersion
 from services.embedding_service import MockEmbeddingProvider
 from services.retrieval import retrieve
-from services.text_normalization import normalize_arabizi, normalize_text, tokenize
+from services.text_normalization import extract_entities, normalize_arabizi, normalize_text, tokenize
 
 FRAIS = "Les frais de scolarité de la licence informatique sont de 3500 TND par an."
 CALENDRIER = "Le calendrier des examens de la session de janvier est publié officiellement."
@@ -111,3 +111,41 @@ def test_search_api_returns_citations(client, corpus):
     assert top["institution_code"] == corpus["inst_a"].code
     assert top["page_number"] == 1
     assert top["source_type"] == "TARIFS"
+
+
+def test_derja_query_needs_normalization_to_hit(db, corpus):
+    derja_query = "imta tebda el imtihanet mta3 جانفي ?"
+
+    results = retrieve(db, derja_query, MockEmbeddingProvider(), k=3)
+    assert results[0].content == CALENDRIER
+
+    without = retrieve(db, derja_query, MockEmbeddingProvider(), k=3, use_normalization=False)
+    assert not without or without[0].content != CALENDRIER
+
+
+def test_intent_equivalence_derja_original_vs_english_paraphrase(db, corpus):
+    derja = retrieve(db, "9addech les frais mta3 licence informatique ?", MockEmbeddingProvider(), k=3)
+    english = retrieve(
+        db,
+        "how much are the tuition fees for the informatique licence ?",
+        MockEmbeddingProvider(),
+        k=3,
+    )
+    assert derja[0].content == english[0].content == FRAIS
+
+
+def test_extract_entities_finds_institutions_programs_years_amounts():
+    entities = extract_entities("9addech les frais mta3 GLID à l'IIT en 2026/2027 ? 3500 TND")
+    assert "GLID" in entities["programs"]
+    assert "IIT" in entities["institutions"]
+    assert "2026/2027" in entities["years"]
+    assert "3500 TND" in entities["amounts"]
+
+
+def test_search_api_exposes_expanded_query_and_entities(client, corpus):
+    response = client.post("/api/rag/search", json={"query": "9addech les frais mta3 GLID ?", "limit": 3})
+    assert response.status_code == 200
+    body = response.json()
+    assert "combien" in body["expanded_query"] and "glid" in body["expanded_query"]
+    assert "GLID" in body["entities"]["programs"]
+    assert body["results"][0]["document_title"] == "Tarifs officiels"

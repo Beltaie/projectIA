@@ -14,7 +14,9 @@ Worker de synchronisation (POST /api/documents/sync-jobs/run)
   -> embeddings (provider configurable) -> document_chunks.vecteur vector(1024)
   -> sync_jobs succeeded / failed (+ error_message)
 Recherche (POST /api/rag/search, public)
-  -> normalisation (Arabizi léger, NFKC, minuscules)
+  -> normalisation (Arabizi, NFKC, minuscules) + expansion d'alias
+     (lexique derja/arabe -> alias canoniques FR/EN, mois tunisiens)
+     + extraction d'entités (institutions, programmes, années, montants)
   -> BM25 (vocabulaire exact) + dense (cosinus) -> fusion RRF (k=60)
   -> résultats avec citations (titre, institution, page, version)
 ```
@@ -45,9 +47,27 @@ Recherche (POST /api/rag/search, public)
 - **Recherche hybride BM25 + dense + RRF** : BM25 capture les termes exacts
   (tarifs, codes de programmes, dates), le dense capture le sens ; la fusion
   RRF évite toute calibration de scores.
-- **Normalisation Arabizi légère** : substitution des chiffres Arabizi dans les
-  tokens mixtes uniquement (`9addech` -> `قaddech`), les nombres réels
-  (`3500`, `2027`) sont préservés car ils portent l'information tarifaire.
+- **Normalisation orientée intention (pas traduction)** : trois couches dans
+  `text_normalization.py` — (1) substitution Arabizi dans les tokens mixtes
+  uniquement (`9addech` -> `قaddech`), les nombres réels (`3500`, `2027`) sont
+  préservés ; (2) lexique derja/arabe (~45 entrées) -> alias canoniques FR/EN
+  (`9addech/soum/chhal` -> `combien frais tarif montant prix`, `imtihanet` ->
+  `examens session`, mois tunisiens `جانفي` -> `janvier`), injectés en
+  expansion de requête sans jamais supprimer les termes originaux ;
+  (3) extraction d'entités par regex (institutions, programmes, années,
+  montants) exposée dans la réponse API pour l'orchestration (YE/ML).
+- **Preuve expérimentale (benchmark réel, provider mock, 20 requêtes dont 12
+  tunisiennes tn/arabizi/ar)** : sous-ensemble tunisien Recall@5 **0.750 ->
+  1.000** et MRR **0.611 -> 0.875** avec normalisation+alias ; global Recall@5
+  0.850 -> 1.000. Les requêtes 100% derja (`imtihanet juin imta ?`,
+  `chnouwa chourout el 9oboul mta3 bac ?`) échouaient sans normalisation et
+  passent rank 1-2 avec. Démonstration d'intention : `9addech les frais mta3
+  GLID ?` et sa paraphrase anglaise `how much are the tuition fees for GLID ?`
+  récupèrent le même passage top (tarifs GLID 6000 TND) sans traduction —
+  l'expansion aligne l'intention (`combien/frais/tarif/tuition`), l'entité
+  `GLID` est extraite dans les deux cas. Détails :
+  `eval/retrieval_benchmark_report.json` (section
+  `tunisian_subset_before_after`).
 - **Données structurées hors RAG** : tarifs, promotions, deadlines restent
   servis par les API catalogue PostgreSQL (SA-19/SA-21), pas par le LLM.
 
@@ -55,7 +75,8 @@ Recherche (POST /api/rag/search, public)
 
 `POST /api/rag/search` (public) accepte `SearchRequest`
 (`query`, `institution_id?`, `source_type?`, `limit`) et renvoie
-`SearchResponse` (`query`, `normalized_query`, `results: ChunkSearchResult[]`)
+`SearchResponse` (`query`, `normalized_query`, `expanded_query`, `entities`
+{institutions, programs, years, amounts}, `results: ChunkSearchResult[]`)
 avec `chunk_id, document_id, document_title, institution_code, source_type,
 version_number, chunk_index, content, page_number, score, bm25_rank,
 dense_rank`. La génération de réponse (ML) et l'orchestration (YE) consomment
@@ -76,5 +97,8 @@ ce contrat sans réimplémenter de retrieval.
 - Cosinus calculé en Python (portable SQLite/PG) ; à remplacer par l'opérateur
   `<=>` pgvector si le volume de chunks l'exige.
 - Pas de reranker : à ajouter seulement si le benchmark montre un gain.
-- Translittération Arabizi complète (TArC/TTK) non intégrée : le retrieval
-  cross-lingue AR->FR repose sur BGE-M3 réel.
+- Translittération Arabizi complète (TArC/TTK) non intégrée : le lexique derja
+  local (~45 entrées) couvre les intentions mesurées (Recall@5 1.000 sur le
+  sous-ensemble tunisien) ; TArC ne se justifierait que si des requêtes réelles
+  hors lexique échouaient, et le retrieval cross-lingue AR->FR profond repose
+  sur BGE-M3 réel.

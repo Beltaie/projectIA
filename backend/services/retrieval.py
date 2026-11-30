@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from models.catalog import Institution
 from models.document import Document, DocumentChunk, DocumentVersion
 from services.embedding_service import EmbeddingProvider
-from services.text_normalization import normalize_text, tokenize
+from services.text_normalization import expand_for_retrieval, normalize_text, tokenize
 
 RRF_K = 60
 
@@ -107,7 +107,7 @@ def retrieve(
     candidates = _load_candidates(db, institution_id, source_type, candidate_limit)
     if not candidates:
         return []
-    query_text = normalize_text(query) if use_normalization else query.lower().strip()
+    query_text = expand_for_retrieval(query) if use_normalization else query.lower().strip()
     pool = max(k * 4, 10)
 
     bm25_order: List[int] = []

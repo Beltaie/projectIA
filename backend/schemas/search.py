@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -30,4 +30,6 @@ class ChunkSearchResult(BaseModel):
 class SearchResponse(BaseModel):
     query: str
     normalized_query: str
+    expanded_query: str = ""
+    entities: Dict[str, List[str]] = Field(default_factory=dict)
     results: List[ChunkSearchResult] = Field(default_factory=list)
