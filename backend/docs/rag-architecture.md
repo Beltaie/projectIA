@@ -85,6 +85,11 @@ ce contrat sans réimplémenter de retrieval.
 ## Vérification
 
 - Tests : `cd backend && python -m pytest -q`
+- Migrations sur PostgreSQL réel : `docker compose -f compose.local-test.yml up migrate`
+  (validé le 2026-12-01 : 8 migrations appliquées sur pgvector/pg16, V3+V4
+  vérifiés — `vector(1024)`, index HNSW cosine, unique partiel version active,
+  FK composite `sync_jobs`, trigger `updated_at`, cascade, opérateur `<=>` ;
+  suite complète : 81 tests passent sur PG et sur le fallback SQLite)
 - Benchmark : `cd backend && python -m eval.retrieval_benchmark`
   (rapport : `backend/eval/retrieval_benchmark_report.json`)
 
