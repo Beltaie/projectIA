@@ -68,6 +68,18 @@ Recherche (POST /api/rag/search, public)
   `GLID` est extraite dans les deux cas. Détails :
   `eval/retrieval_benchmark_report.json` (section
   `tunisian_subset_before_after`).
+- **Chiffres réels BGE-M3 (GPU, `EMBEDDING_PROVIDER=bge-m3`, 2026-12-01)** :
+  dense-only Recall@5 1.000 / MRR 0.950 / 30 ms ; BM25-only 1.000 / 0.925 /
+  3 ms ; hybride RRF 1.000 / 0.925 / 29 ms ; hybride sans normalisation
+  1.000 / 0.917. Sous-ensemble tunisien : MRR 0.861 -> 0.875 avec
+  normalisation+alias. Lecture honnête : (1) BGE-M3 est réellement
+  cross-lingue — le dense seul retrouve les requêtes derja/arabe sans
+  normalisation (le mock lexical, lui, s'effondre à 0.750 de recall) ;
+  (2) la normalisation n'augmente plus le recall (saturé) mais améliore le
+  rang (MRR) et sécurise BM25 sur les termes exacts ; (3) corpus de
+  benchmark petit (4 documents, 16 chunks) : recall saturé, ces chiffres ne
+  prédisent pas un corpus de production, ils valident la chaîne et le
+  classement relatif des configurations.
 - **Données structurées hors RAG** : tarifs, promotions, deadlines restent
   servis par les API catalogue PostgreSQL (SA-19/SA-21), pas par le LLM.
 
@@ -91,12 +103,17 @@ ce contrat sans réimplémenter de retrieval.
   FK composite `sync_jobs`, trigger `updated_at`, cascade, opérateur `<=>` ;
   suite complète : 81 tests passent sur PG et sur le fallback SQLite)
 - Benchmark : `cd backend && python -m eval.retrieval_benchmark`
-  (rapport : `backend/eval/retrieval_benchmark_report.json`)
+  (rapport : `backend/eval/retrieval_benchmark_report.json`) ;
+  chiffres sémantiques réels : `EMBEDDING_PROVIDER=bge-m3 python -m eval.retrieval_benchmark`
 
 ## Limitations assumées (travaux futurs)
 
-- Provider `mock` par défaut (déterministe, recouvrement de tokens) : les
-  mesures dense du benchmark ne deviennent sémantiques qu'avec BGE-M3 installé.
+- Provider `mock` par défaut (déterministe, recouvrement de tokens) ; le
+  provider réel `bge-m3` est installé et validé (chiffres ci-dessus). Sous
+  Windows, un échec de connexion psycopg suivi de l'import
+  `sentence_transformers` segfault (conflit de DLL natif) : le benchmark
+  précharge `sentence_transformers` avant `database` pour l'éviter ; le
+  backend Docker (Linux) n'est pas concerné.
 - Sync déclenchée par endpoint (démo/professeurs), pas encore un daemon/worker
   de fond planifié.
 - Cosinus calculé en Python (portable SQLite/PG) ; à remplacer par l'opérateur

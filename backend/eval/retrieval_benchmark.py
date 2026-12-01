@@ -14,6 +14,14 @@ from pathlib import Path
 from statistics import mean
 from typing import Dict, List, Set, Tuple
 
+from config.settings import settings
+
+# Windows : un echec de connexion psycopg (PostgreSQL local injoignable) suivi
+# de l'import de sentence_transformers provoque un segfault natif (conflit de
+# DLL). Precharger sentence_transformers avant database/psycopg l'evite.
+if settings.embedding_provider.strip().lower() != "mock":
+    import sentence_transformers  # noqa: F401
+
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
