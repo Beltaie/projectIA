@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     app_description: str = "Backend API for SmartCampus AI"
     app_version: str = "1.0.0"
     environment: str = "development"
-    database_url: str = "postgresql+psycopg://smartcampus:smartcampus_dev_password@localhost:5432/smartcampus"
+    database_url: str = "postgresql+psycopg://smartcampus:smartcampus_dev_password@localhost:5434/smartcampus"
     session_ttl_hours: int = 24
     max_messages_per_session: int = 50
     max_message_length: int = 1000

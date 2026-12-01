@@ -8,7 +8,9 @@ services:
       POSTGRES_USER: smartcampus
       POSTGRES_PASSWORD: smartcampus_dev_password
     ports:
-      - "5432:5432"
+      # 5434 cote hote : un service PostgreSQL natif Windows occupe deja 5432.
+      # Les conteneurs (migrate, backend) utilisent db:5432 en interne.
+      - "5434:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
