@@ -22,7 +22,9 @@ def storage(tmp_path, monkeypatch):
 def institution(db):
     inst = Institution(code=f"T{uuid4().hex[:6].upper()}", name_fr="Institution de test")
     db.add(inst)
-    db.flush()
+    # Commit (not flush): on PostgreSQL the app uses a separate connection and
+    # would not see an uncommitted row.
+    db.commit()
     yield inst
     db.query(Document).filter_by(institution_id=inst.id).delete(synchronize_session=False)
     db.query(Institution).filter_by(id=inst.id).delete(synchronize_session=False)

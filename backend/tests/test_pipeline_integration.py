@@ -52,7 +52,9 @@ def manager_headers(db):
 def institution(db):
     inst = Institution(code=f"T{uuid4().hex[:5].upper()}", name_fr="Institution cible")
     db.add(inst)
-    db.flush()
+    # Commit (not flush): on PostgreSQL the app uses a separate connection and
+    # would not see an uncommitted row.
+    db.commit()
     yield inst
     db.query(Institution).filter_by(id=inst.id).delete(synchronize_session=False)
     db.commit()
