@@ -43,6 +43,6 @@ curl -X POST http://127.0.0.1:8001/api/rag/answer -H "Content-Type: application/
 ## Documentation
 
 - [`docs/FINAL_PROJECT_DOCUMENTATION.md`](docs/FINAL_PROJECT_DOCUMENTATION.md) — global + detailed architecture, Sprint 1/2 status, execution, tests, onboarding, roadmap.
-- RAG guides: [`fr`](docs/RAG_GUIDE.fr.md) · [`en`](docs/RAG_GUIDE.en.md) · [`ar`](docs/RAG_GUIDE.ar.md) · [`zh`](docs/RAG_GUIDE.zh.md).
+- RAG guides: [`fr`](docs/RAG_GUIDE.fr.md) · [`en`](docs/RAG_GUIDE.en.md) · [`ar`](docs/RAG_GUIDE.ar.md).
 - Integration report & sprint guide: [`docs/PROJECT_INTEGRATION_AND_SPRINT_GUIDE.md`](docs/PROJECT_INTEGRATION_AND_SPRINT_GUIDE.md).
 - Team handoffs: [`handoff-sprint2/`](handoff-sprint2/).

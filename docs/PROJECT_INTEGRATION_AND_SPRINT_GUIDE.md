@@ -135,8 +135,8 @@ flowchart LR
 
 ## 5. Guide développeur (démarrage)
 
-Documentation RAG détaillée en 4 langues (architecture globale + détaillée, liaisons entre composants, intégration LLM + tool calling + benchmark LLM, reste à faire, onboarding nouveau PC) :
-[`docs/RAG_GUIDE.fr.md`](RAG_GUIDE.fr.md) · [`docs/RAG_GUIDE.en.md`](RAG_GUIDE.en.md) · [`docs/RAG_GUIDE.ar.md`](RAG_GUIDE.ar.md) · [`docs/RAG_GUIDE.zh.md`](RAG_GUIDE.zh.md)
+Documentation RAG détaillée en 3 langues (architecture globale + détaillée, liaisons entre composants, intégration LLM + tool calling + benchmark LLM, reste à faire, onboarding nouveau PC) :
+[`docs/RAG_GUIDE.fr.md`](RAG_GUIDE.fr.md) · [`docs/RAG_GUIDE.en.md`](RAG_GUIDE.en.md) · [`docs/RAG_GUIDE.ar.md`](RAG_GUIDE.ar.md)
 
 ```bash
 # 1. Base de données (Docker ; port hôte 5434 car un postgres natif Windows occupe 5432)

@@ -2,7 +2,7 @@
 
 > Branch: `integration/compass-ai` (team baseline) · Date: 2026-12-06
 > Audience: any developer or evaluator joining the project.
-> Companion docs: [`RAG_GUIDE.fr.md`](RAG_GUIDE.fr.md) / [`en`](RAG_GUIDE.en.md) / [`ar`](RAG_GUIDE.ar.md) / [`zh`](RAG_GUIDE.zh.md), [`PROJECT_INTEGRATION_AND_SPRINT_GUIDE.md`](PROJECT_INTEGRATION_AND_SPRINT_GUIDE.md), handoff notes in `handoff-sprint2/`.
+> Companion docs: [`RAG_GUIDE.fr.md`](RAG_GUIDE.fr.md) / [`en`](RAG_GUIDE.en.md) / [`ar`](RAG_GUIDE.ar.md), [`PROJECT_INTEGRATION_AND_SPRINT_GUIDE.md`](PROJECT_INTEGRATION_AND_SPRINT_GUIDE.md), handoff notes in `handoff-sprint2/`.
 
 ---
 
