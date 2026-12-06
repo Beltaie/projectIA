@@ -104,6 +104,19 @@ def get_current_user(
     return user
 
 
+def get_optional_current_user(
+    auth: Optional[HTTPAuthorizationCredentials] = Depends(security),
+    db: Session = Depends(get_db),
+) -> Optional[User]:
+    """Same as get_current_user but returns None instead of 401 when no token."""
+    if not auth or not auth.credentials:
+        return None
+    try:
+        return get_current_user(auth, db)
+    except AppError:
+        return None
+
+
 def require_roles(allowed_roles: List[str]):
     def role_checker(current_user: User = Depends(get_current_user)) -> User:
         if current_user.role not in allowed_roles:
