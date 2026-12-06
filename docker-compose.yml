@@ -32,7 +32,7 @@ services:
       -url=jdbc:postgresql://db:5432/smartcampus
       -user=smartcampus -password=smartcampus_dev_password
       -locations=filesystem:/flyway/sql/migrations,filesystem:/flyway/sql/seed
-      -connectRetries=10 migrate
+      -connectRetries=10 -outOfOrder=true migrate
 
   backend:
     build:
@@ -59,8 +59,11 @@ services:
     restart: unless-stopped
     depends_on:
       - backend
+    environment:
+      # URL cote navigateur : le backend est publie sur localhost:8000
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
     ports:
-      - "5173:5173"
+      - "3000:3000"
 
 volumes:
   postgres_data:
