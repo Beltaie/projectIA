@@ -61,7 +61,7 @@ def test_grounded_answer_cites_official_sources(db, answer_corpus):
     for citation in result.citations:
         assert citation.snippet in result.answer
         assert citation.snippet in (_flat(FRAIS), _flat(ADMISSION))
-    assert "Sources :" in result.answer
+    assert "Sources :" in result.answer or "المصادر:" in result.answer
     assert "[1]" in result.answer
 
 
@@ -71,6 +71,29 @@ def test_refusal_when_no_supporting_passage(db, answer_corpus):
     assert result.citations == []
     assert result.confidence == 0.0
     assert "Je n'ai pas trouvé d'information fiable" in result.answer
+
+
+def test_answer_language_follows_query(db, answer_corpus):
+    from services.language_detect import TEMPLATES, detect_language
+
+    assert detect_language("9addech les frais mta3 licence ?") == "ar"
+    assert detect_language("how much are the tuition fees?") == "en"
+    assert detect_language("学费多少钱?") == "zh"
+    assert detect_language("شحال المصاريف?") == "ar"
+    assert detect_language("combien coûtent les frais ?") == "fr"
+
+    arabizi = grounded_answer(db, "9addech les frais mta3 licence ?", MockEmbeddingProvider())
+    assert arabizi.language == "ar"
+    assert arabizi.answer.startswith(TEMPLATES["ar"]["intro"])
+
+    english = grounded_answer(db, "how much are the tuition fees for the licence?", MockEmbeddingProvider())
+    assert english.language == "en"
+    assert english.answer.startswith(TEMPLATES["en"]["intro"])
+
+    chinese = grounded_answer(db, "学费多少钱?", MockEmbeddingProvider())
+    assert chinese.language == "zh"
+    assert chinese.refused is True
+    assert chinese.answer == TEMPLATES["zh"]["refusal"]
 
 
 def test_answer_is_verbatim_grounded(db, answer_corpus):

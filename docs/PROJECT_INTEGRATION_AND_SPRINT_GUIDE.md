@@ -123,7 +123,7 @@ flowchart LR
 | Epic | Propriétaire | État | Point d'accroche dans cette intégration |
 |---|---|---|---|
 | SA-39/43/47/51 Documents & RAG | **EK** | **Terminé** | `/api/documents`, `/api/rag/search`, normalisation v2, pgvector 1024d. |
-| SA-52 Réponse groundée aux candidats | **EK** (générateur extractif) → **ML** (LLM) | **Terminé (extractif)** | `POST /api/rag/answer` (`services/answer_service.py`) : extraits verbatim + citations + refus si aucune source. ML remplace `_assemble`/le générateur derrière `AnswerResponse` sans toucher routes/front. |
+| SA-52 Réponse groundée aux candidats | **EK** (générateur extractif) → **ML** (LLM) | **Terminé (extractif)** | `POST /api/rag/answer` (`services/answer_service.py`) : extraits verbatim + citations + refus si aucune source ; **réponse dans la langue détectée** (fr/ar/en/zh, `services/language_detect.py`). ML remplace le générateur derrière `AnswerResponse` sans toucher routes/front. |
 | SA-56 Évaluation du RAG | **EK** | **Terminé (retrieval + réponses)** | `python -m eval.retrieval_benchmark` (Recall@5/MRR) et `python -m eval.answer_benchmark` (refusal_accuracy, citation_coverage, verbatim_groundedness) ; rapports JSON dans `backend/eval/`. |
 | SA-int QCM ML | collègue ML → intégré par EK | **Terminé** | `POST /api/qcm/submit`, `backend/services/qcm_service.py`, V5. |
 | Orchestration agent (SA-59/60/64) | **YE** | À faire | Consommer `/api/rag/search` ; sessions via `/api/chat`. |
@@ -134,6 +134,9 @@ flowchart LR
 ---
 
 ## 5. Guide développeur (démarrage)
+
+Documentation RAG détaillée en 4 langues (architecture globale + détaillée, liaisons entre composants, intégration LLM + tool calling + benchmark LLM, reste à faire, onboarding nouveau PC) :
+[`docs/RAG_GUIDE.fr.md`](RAG_GUIDE.fr.md) · [`docs/RAG_GUIDE.en.md`](RAG_GUIDE.en.md) · [`docs/RAG_GUIDE.ar.md`](RAG_GUIDE.ar.md) · [`docs/RAG_GUIDE.zh.md`](RAG_GUIDE.zh.md)
 
 ```bash
 # 1. Base de données (Docker ; port hôte 5434 car un postgres natif Windows occupe 5432)

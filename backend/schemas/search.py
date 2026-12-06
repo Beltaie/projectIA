@@ -61,4 +61,5 @@ class AnswerResponse(BaseModel):
     answer: str
     refused: bool
     confidence: float
+    language: str = "fr"
     citations: List[AnswerCitationOut] = Field(default_factory=list)

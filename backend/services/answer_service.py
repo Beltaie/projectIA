@@ -16,14 +16,11 @@ from typing import List, Optional
 from sqlalchemy.orm import Session
 
 from services.embedding_service import EmbeddingProvider
+from services.language_detect import TEMPLATES, detect_language
 from services.retrieval import RetrievedChunk, retrieve
 from services.text_normalization import expand_for_retrieval
 
 MAX_SNIPPET_CHARS = 300
-REFUSAL_TEXT = (
-    "Je n'ai pas trouvé d'information fiable dans les documents officiels pour "
-    "cette question. Je préfère ne pas répondre sans source vérifiable."
-)
 
 
 @dataclass
@@ -45,6 +42,7 @@ class GroundedAnswer:
     answer: str
     refused: bool
     confidence: float
+    language: str = "fr"
     citations: List[AnswerCitation] = field(default_factory=list)
 
 
@@ -59,12 +57,13 @@ def _snippet(content: str, limit: int = MAX_SNIPPET_CHARS) -> str:
     return cut.rsplit(" ", 1)[0] + "…"
 
 
-def _assemble(citations: List[AnswerCitation]) -> str:
-    lines = ["D'après les documents officiels :"]
+def _assemble(citations: List[AnswerCitation], language: str) -> str:
+    template = TEMPLATES[language]
+    lines = [template["intro"]]
     for index, citation in enumerate(citations, start=1):
         lines.append(f"- {citation.snippet} [{index}]")
     lines.append("")
-    lines.append("Sources :")
+    lines.append(template["sources"])
     for index, citation in enumerate(citations, start=1):
         page = f", p. {citation.page_number}" if citation.page_number is not None else ""
         lines.append(f"[{index}] {citation.document_title} — {citation.institution_code}{page}")
@@ -80,6 +79,7 @@ def grounded_answer(
     source_type: Optional[str] = None,
 ) -> GroundedAnswer:
     expanded = expand_for_retrieval(query)
+    language = detect_language(query)
     results: List[RetrievedChunk] = retrieve(
         db,
         query,
@@ -93,9 +93,10 @@ def grounded_answer(
         return GroundedAnswer(
             query=query,
             expanded_query=expanded,
-            answer=REFUSAL_TEXT,
+            answer=TEMPLATES[language]["refusal"],
             refused=True,
             confidence=0.0,
+            language=language,
             citations=[],
         )
 
@@ -115,8 +116,9 @@ def grounded_answer(
     return GroundedAnswer(
         query=query,
         expanded_query=expanded,
-        answer=_assemble(citations),
+        answer=_assemble(citations, language),
         refused=False,
         confidence=round(supporting[0].score, 4),
+        language=language,
         citations=citations,
     )

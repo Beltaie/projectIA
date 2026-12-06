@@ -54,5 +54,6 @@ def answer_question(payload: AnswerRequest, db: Session = Depends(get_db)):
         answer=result.answer,
         refused=result.refused,
         confidence=result.confidence,
+        language=result.language,
         citations=[AnswerCitationOut.model_validate(citation) for citation in result.citations],
     )
