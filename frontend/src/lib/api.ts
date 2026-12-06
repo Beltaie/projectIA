@@ -241,37 +241,31 @@ export async function getSessionMessages(
   return (page.items as BackendMessage[]).map((m) => mapMessage(sessionId, m));
 }
 
-interface RagResult {
+interface RagAnswer {
+  answer: string;
+  refused: boolean;
+  confidence: number;
+  citations: RagCitation[];
+}
+
+interface RagCitation {
   document_title: string;
   institution_code: string;
-  content: string;
   page_number: number | null;
-  score: number;
+  snippet: string;
 }
 
 async function ragAnswer(question: string, token?: string): Promise<string> {
-  const res = await apiFetch(`${API}/rag/search`, {
+  const res = await apiFetch(`${API}/rag/answer`, {
     method: "POST",
     headers: jsonHeaders(token),
     body: JSON.stringify({ query: question, limit: 3 }),
   });
-  if (!res.ok) {
-    return "Je n'ai pas pu interroger la base documentaire pour le moment. Réessaie dans un instant.";
+  if (res.ok) {
+    const body = (await res.json()) as RagAnswer;
+    return body.answer;
   }
-  const body = await res.json();
-  const results: RagResult[] = body.results || [];
-  if (results.length === 0) {
-    return "Je n'ai pas encore d'information fiable sur cette question dans la base documentaire. (Réponse générative LLM à venir — intégration ML en cours.)";
-  }
-  const citations = results
-    .map(
-      (r, i) =>
-        `${i + 1}. « ${r.content.trim()} »\n   — ${r.document_title}${
-          r.page_number ? `, p. ${r.page_number}` : ""
-        } (${r.institution_code})`,
-    )
-    .join("\n\n");
-  return `Voici les extraits documentaires les plus pertinents :\n\n${citations}\n\n(Réponse construite par recherche hybride BGE-M3 + BM25 avec citations — la génération de réponse par LLM sera ajoutée par l'équipe ML.)`;
+  return "Je n'ai pas pu interroger la base documentaire pour le moment. Réessaie dans un instant.";
 }
 
 export async function sendChatMessage(

@@ -1,0 +1,140 @@
+{
+  "provider": "mock",
+  "n_queries": 9,
+  "refusal_accuracy": 1.0,
+  "citation_coverage": 1.0,
+  "verbatim_groundedness": 1,
+  "avg_latency_ms": 10.6,
+  "avg_confidence": 0.0218,
+  "queries": [
+    {
+      "query": "9addech les frais mta3 licence informatique ?",
+      "lang": "tn",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "citation_coverage": 1.0,
+      "verbatim_grounded": true,
+      "confidence": 0.0328,
+      "latency_ms": 17.3,
+      "cited_titles": [
+        "Tarifs officiels 2026-2027",
+        "Brochure licence finance",
+        "Brochure licence finance"
+      ]
+    },
+    {
+      "query": "combien coûte la licence finance à ISB ?",
+      "lang": "fr",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "citation_coverage": 1.0,
+      "verbatim_grounded": true,
+      "confidence": 0.0328,
+      "latency_ms": 13.1,
+      "cited_titles": [
+        "Brochure licence finance",
+        "Brochure licence finance",
+        "Tarifs officiels 2026-2027"
+      ]
+    },
+    {
+      "query": "how much are the tuition fees for the finance licence?",
+      "lang": "en",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "citation_coverage": 1.0,
+      "verbatim_grounded": true,
+      "confidence": 0.0328,
+      "latency_ms": 13.0,
+      "cited_titles": [
+        "Brochure licence finance",
+        "Tarifs officiels 2026-2027",
+        "Brochure licence finance"
+      ]
+    },
+    {
+      "query": "examens de la session de janvier ?",
+      "lang": "fr",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "citation_coverage": 1.0,
+      "verbatim_grounded": true,
+      "confidence": 0.0328,
+      "latency_ms": 10.3,
+      "cited_titles": [
+        "Calendrier académique",
+        "Calendrier académique"
+      ]
+    },
+    {
+      "query": "chnowa les conditions baccalauréat pour entrer ?",
+      "lang": "tn",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "citation_coverage": 1.0,
+      "verbatim_grounded": true,
+      "confidence": 0.0323,
+      "latency_ms": 10.7,
+      "cited_titles": [
+        "Conditions d'admission"
+      ]
+    },
+    {
+      "query": "frais de scolarité IIT 2026",
+      "lang": "fr",
+      "answerable": true,
+      "refused": false,
+      "refusal_correct": true,
+      "citation_coverage": 1.0,
+      "verbatim_grounded": true,
+      "confidence": 0.0328,
+      "latency_ms": 7.7,
+      "cited_titles": [
+        "Tarifs officiels 2026-2027",
+        "Tarifs officiels 2026-2027",
+        "Calendrier académique"
+      ]
+    },
+    {
+      "query": "recette de couscous au poulet",
+      "lang": "fr",
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "citation_coverage": null,
+      "verbatim_grounded": true,
+      "confidence": 0.0,
+      "latency_ms": 8.5,
+      "cited_titles": []
+    },
+    {
+      "query": "who won the champions league 2025?",
+      "lang": "en",
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "citation_coverage": null,
+      "verbatim_grounded": true,
+      "confidence": 0.0,
+      "latency_ms": 7.9,
+      "cited_titles": []
+    },
+    {
+      "query": "zzz plugh xyzzy frobnicate",
+      "lang": "fr",
+      "answerable": false,
+      "refused": true,
+      "refusal_correct": true,
+      "citation_coverage": null,
+      "verbatim_grounded": true,
+      "confidence": 0.0,
+      "latency_ms": 7.3,
+      "cited_titles": []
+    }
+  ]
+}

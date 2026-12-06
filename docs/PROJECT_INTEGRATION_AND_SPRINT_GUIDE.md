@@ -112,7 +112,7 @@ flowchart LR
 **Livré (validé par tests)** : auth JWT (register/login/me, rôles CANDIDAT/RESPONSABLE/ADMINISTRATEUR), catalogue programmes + frais + conditions + deadlines, sessions de chat visiteur avec claim, pipeline documentaire complet, RAG hybride avec normalisation tunisienne, benchmark retrieval (BGE-M3 réel : Recall@5 1.000, MRR 0.925–0.950), migrations Flyway V1–V5 validées sur pgvector/pg16.
 
 **Reste à faire (NE PAS faire à la place des propriétaires)** :
-- **ML/Malik** : sélection & justification du modèle LLM, génération de réponses à partir des résultats `POST /api/rag/search` (remplacera la bulle « extraits documentaires » du frontend — point d'entrée : `frontend/src/lib/api.ts`, fonction `ragAnswer`), évaluation des réponses.
+- **ML/Malik** : sélection & justification du modèle LLM et génération fluide — branchable en remplacement du générateur extractif de `POST /api/rag/answer` (contrat `AnswerResponse` stable, citations conservées) ; le frontend (`ragAnswer()` dans `frontend/src/lib/api.ts`) consomme déjà ce contrat.
 - **YE** : sélection/intégration d'architecture, orchestration agent.
 - Chacun : voir les fiches `handoff-sprint2/EK-vers-*.md` (contrats exacts, exemples curl, pièges Windows).
 
@@ -123,6 +123,8 @@ flowchart LR
 | Epic | Propriétaire | État | Point d'accroche dans cette intégration |
 |---|---|---|---|
 | SA-39/43/47/51 Documents & RAG | **EK** | **Terminé** | `/api/documents`, `/api/rag/search`, normalisation v2, pgvector 1024d. |
+| SA-52 Réponse groundée aux candidats | **EK** (générateur extractif) → **ML** (LLM) | **Terminé (extractif)** | `POST /api/rag/answer` (`services/answer_service.py`) : extraits verbatim + citations + refus si aucune source. ML remplace `_assemble`/le générateur derrière `AnswerResponse` sans toucher routes/front. |
+| SA-56 Évaluation du RAG | **EK** | **Terminé (retrieval + réponses)** | `python -m eval.retrieval_benchmark` (Recall@5/MRR) et `python -m eval.answer_benchmark` (refusal_accuracy, citation_coverage, verbatim_groundedness) ; rapports JSON dans `backend/eval/`. |
 | SA-int QCM ML | collègue ML → intégré par EK | **Terminé** | `POST /api/qcm/submit`, `backend/services/qcm_service.py`, V5. |
 | Orchestration agent (SA-59/60/64) | **YE** | À faire | Consommer `/api/rag/search` ; sessions via `/api/chat`. |
 | Génération LLM + évaluation | **ML** | À faire | Remplacer `ragAnswer()` côté frontend par un endpoint de génération. |
