@@ -1,38 +1,99 @@
 # EK → WG — Services candidat (SA-68 / SA-69 / SA-73 / SA-77)
 
-## 1. Ce que j'ai fait (EK) — et ce qui te concerne
+> Ta mission : les routes `/api/applications*` et `/api/interviews*` + la gestion admin des candidatures. **Le frontend t'attend déjà** : les pages candidat et admin appellent ces endpoints (avec les shapes déjà déclarées dans `frontend/src/lib/api.ts`) — dès que tes routes existent, l'UI marche sans modification.
 
-Périmètre livré, testé (81 tests) et commité sur `EK/SA-39-51_documents-rag` : gestion documentaire (SA-39), préparation des documents (SA-43), sync PostgreSQL↔vecteurs (SA-47), recherche hybride RAG (SA-51).
+---
 
-**Ce que j'ai ajouté en base (migrations Flyway V3 + V4, déjà appliquées sur le DB dev)** — uniquement des **nouvelles tables**, aucune modification des tables que tu utilises :
+## 0. Démarrer en 10 minutes (à faire sur TON PC)
 
-- `documents`, `document_versions`, `sync_jobs`, `document_chunks` (avec `vecteur vector(1024)`, index HNSW).
+```bash
+git clone https://github.com/Beltaie/projectIA.git
+cd projectIA
+git checkout integration/compass-ai     # LA branche d'équipe
 
-**Ce que je n'ai PAS touché** (ton périmètre reste intact) : `users`, `applications`/tables candidat, `programs`, `tuition_fees`, `deadlines`, `admission_conditions`, `institutions`, `chat_sessions`. Tes services candidat s'appuient sur ces tables sans conflit avec mes migrations.
+docker compose up -d --build
+# Frontend : http://localhost:3000 · API : http://localhost:8000/docs
+# Comptes demo : admin@smartcampus.tn / responsable.iit@smartcampus.tn — mdp secret123
+# PostgreSQL = port hôte 5434 (PAS 5432, squatte par un PostgreSQL natif Windows)
 
-## 2. Ce que tu peux réutiliser au lieu de le refaire
+cd backend && pip install -r requirements.txt && python -m pytest -q   # → 91 passed
+```
 
-1. **`POST /api/rag/search` (public)** : si un candidat pose une question documentaire (« que dit le règlement sur le rattrapage ? », « quelles pièces pour le dossier ? »), appelle cet endpoint — réponses avec citations (document, page). Contrat détaillé dans le fichier `EK-vers-YE-orchestration-agent.md` (même section 2).
-2. **API catalogue structurées (Sprint 1)** : pour les questions candidat typiques — frais exacts (`tuition_fees`), dates limites (`deadlines`), conditions d'admission (`admission_conditions`), passerelles (`program_pathways`) — utilise les tables/API existantes, **pas** le RAG. Règle : donnée structurée → SQL/API ; règlement et brochures → RAG.
-3. **Upload de documents (SA-39)** : les RESPONSABLE peuvent déjà déposer les brochures/règlements officiels (`POST /api/documents/upload`, PDF/DOCX uniquement, rôle RESPONSABLE ou ADMINISTRATEUR). Ces documents deviennent automatiquement cherchables après `POST /api/documents/sync-jobs/run`. Si tes services candidat ont besoin de documents officiels indexés, c'est le circuit — ne crée pas un deuxième stockage.
+Pour voir ton point de départ : ouvre http://localhost:3000/candidat et /admin → les appels applications/interviews échouent avec une erreur explicite « not yet available » — c'est ton travail.
 
-## 3. Points d'attention pour ton intégration
+---
 
-- **Auth** : mes routes documents exigent RESPONSABLE/ADMINISTRATEUR ; `/api/rag/search` est public. Tes routes candidat gardent leur propre RBAC (CANDIDAT) — je n'y touche pas.
-- **Une seule version active par document** est cherchable : si un responsable remplace un règlement, l'ancien cesse automatiquement d'apparaître dans les réponses candidat. Pas de purge à faire côté candidat.
-- **`entities`** dans la réponse de search (`programs`, `years`, `amounts`, `institutions`) peut t'aider à pré-remplir des filtres candidat (ex. programme détecté dans la question).
-- Ne duplique **jamais** un tarif dans ton code ou tes réponses candidat : sers-le depuis `tuition_fees` (source de vérité), sinon divergence garantie avec les documents indexés.
+## 1. Où on en est
 
-## 4. Comment finir ton sprint
+**Sprint 1** : terminé côté infra (auth JWT + rôles CANDIDAT/RESPONSABLE/ADMINISTRATEUR, catalogue programs/fees/conditions/deadlines, chat invité + claim, frontend intégré). Il ne te reste **rien** du Sprint 1 — les tables `users`, `applications`, etc. existent déjà.
 
-1. Implémenter tes services candidat (SA-68/69/73/77) sur les tables existantes — rien dans mes migrations ne te bloque.
-2. Pour toute brique « question documentaire du candidat » : brancher `/api/rag/search` au lieu d'un moteur de recherche maison.
-3. Tester contre PostgreSQL dev (**port 5434**, voir section 5) et contre le DB de test 5433 (`compose.local-test.yml`) comme tout le monde.
-4. Si tu as besoin d'un champ/filtre en plus dans search (ex. filtrer par programme), dis-le-moi : ajout facile, cassure de contrat évitée.
+**Sprint 2**
+| Fait | Reste (TOI) |
+|---|---|
+| EK : documents + RAG (SA-39/43/47/51/52/56), QCM ML, frontend | **SA-68** dépôt de candidature · **SA-69** dossier/équivalence · **SA-73** suivi de statut · **SA-77** entretiens |
+| — | **PUT/DELETE programmes** côté admin (le frontend lève une erreur explicite aujourd'hui) |
 
-## 5. Environnement (valable pour toute l'équipe)
+---
 
-- PostgreSQL dev Docker : **port hôte 5434** (`5434:5432`) — le 5432 est occupé par un service PostgreSQL natif Windows qui casse l'auth. Ne remappez pas en 5432.
-- Démarrage : `docker compose up -d db migrate` (migrations V1→V101 appliquées).
-- Backend local : `cd backend && uvicorn main:app --reload` → PostgreSQL automatique (la bascule SQLite de secours n'existe plus en pratique sur ce poste).
-- Tests : `cd backend && python -m pytest -q` → 81 passed. DB de test : `compose.local-test.yml` (5433), TRUNCATE automatique — ne jamais y pointer `DATABASE_URL`.
+## 2. Ce que tu dois faire — pas à pas
+
+### Étape 1 : lire le contrat que le frontend attend
+Tout est dans `frontend/src/lib/api.ts` :
+- `getApplications(token)` → liste des candidatures du candidat connecté ;
+- `submitApplication(...)` / `uploadApplicationDocument(...)` ;
+- `getApplicationStatus(...)`, `getInterviews(...)` ;
+- les types TS correspondants (statuts, champs) définissent la **shape JSON** de tes réponses.
+
+Règle : respecte ces shapes (ou propose un changement dans api.ts si vraiment nécessaire — mais discute avant).
+
+### Étape 2 : créer tes routes
+```
+backend/api/routes/applications.py   → router prefix="/api/applications"
+backend/api/routes/interviews.py     → router prefix="/api/interviews"
+backend/schemas/application.py       → Pydantic v2 (pattern: schemas/search.py)
+backend/services/application_service.py
+```
+Enregistre les routers dans `main.py` (pattern existant). Auth : `require_roles(["CANDIDAT"])` pour les actions candidat, RESPONSABLE/ADMINISTRATEUR pour le traitement — les dépendances existent déjà dans `api/deps.py`/`services/auth_service.py`.
+
+### Étape 3 : base de données
+Les tables candidat existent depuis le Sprint 1 (V1/V2 : `users`, `applications`, ...). Si tu dois ajouter des colonnes/tables (ex. `interviews`) : **nouvelle migration Flyway V6+** dans `backend/migrations/` — ne modifie jamais V1–V5. Pour l'exécuter : `docker compose up -d db migrate` (ou flyway avec `-outOfOrder=true` si tu joues des seeds après).
+
+### Étape 4 : tests
+Crée `backend/tests/test_applications.py` (pattern : `tests/test_answer.py` — fixture autonome **avec teardown** pour ne pas polluer la DB de test partagée). La suite doit rester verte : `python -m pytest -q`.
+
+---
+
+## 3. Input → ton code → output
+
+```
+candidat connecté (JWT via AuthContext frontend)
+  → [TOI] POST /api/applications (dossier, documents, statut)
+  → [TOI] GET statut / entretiens (responsable planifie, candidat suit)
+  → frontend /candidat et /admin affichent — déjà câblé dans api.ts
+
+Questions documentaires du candidat (« quelles pièces ? », « règlement rattrapage ? »)
+  → POST /api/rag/answer (DÉJÀ FAIT, public) → réponse citée — ne refais pas de moteur de recherche
+Tarifs/deadlines/conditions exactes
+  → API catalogue existantes (GET /api/programs/{id}/fees etc.) — JAMAIS recopiés en dur
+```
+
+---
+
+## 4. Astuces
+
+- **Ne duplique jamais un tarif** dans ton code : sers-le depuis `tuition_fees` (source de vérité), sinon divergence garantie avec les documents indexés par le RAG.
+- Pour « questions fréquentes candidat », branche `/api/rag/answer` au lieu d'une FAQ maison — les documents officiels uploadés par les responsables sont déjà cherchables (une seule version active, jamais de données périmées).
+- Uploads candidat : réutilise le pattern de `api/routes/documents.py` (stockage + validation PDF/DOCX) plutôt qu'un nouveau système.
+- **Pièges Windows** : `NO_PROXY` avec `[::1]` casse httpx ; DB de test = port 5433 (`compose.local-test.yml`), sinon fallback SQLite automatique — ne pointe jamais `DATABASE_URL` dessus.
+- DB dev partagée : si tes tests créent des lignes, **teardown obligatoire** (piège déjà rencontré : fixtures sans teardown → 5 tests cassés dans d'autres fichiers).
+
+---
+
+## 5. Avant de dire « c'est fini »
+
+1. `python -m pytest -q` → tous verts (91 + les tiens).
+2. Parcours complet dans le navigateur : login candidat → dépôt → suivi statut → entretien (Docker stack 3000/8000).
+3. Admin : traitement d'une candidature depuis /admin.
+4. Commits petits sur une branche issue de `integration/compass-ai`.
+
+Questions → EK.

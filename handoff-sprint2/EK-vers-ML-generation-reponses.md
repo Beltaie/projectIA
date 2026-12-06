@@ -1,58 +1,113 @@
-# EK → ML (Malik) — IA complémentaire : génération de réponses & évaluation
+# EK → ML (Malik) — Génération LLM des réponses + évaluation
 
-## 1. Ce que j'ai fait (EK) — SA-39 / SA-43 / SA-47 / SA-51
+> Ta mission : choisir un LLM, générer des réponses fluides **groundées** sur le RAG, en gardant les citations et le refus. Tout le retrieval est déjà fait — tu n'as rien à réimplémenter.
 
-La **chaîne retrieval complète** est livrée, testée (81 tests) et validée sur PostgreSQL réel :
-upload → extraction → chunking → embeddings → `document_chunks.vecteur vector(1024)` → recherche hybride **BM25 + dense BGE-M3 + fusion RRF** → `POST /api/rag/search` avec citations.
+---
 
-**Le retrieval est ton input, pas ton travail** : tu ne réimplémentes ni embeddings, ni BM25, ni RRF, ni normalisation.
+## 0. Démarrer en 10 minutes (à faire sur TON PC)
 
-## 2. Ce que tu consommes pour la génération LLM
+```bash
+# 1. Cloner
+git clone https://github.com/Beltaie/projectIA.git
+cd projectIA
+git checkout integration/compass-ai     # LA branche d'équipe (la seule poussée)
 
-`POST /api/rag/search` (public) renvoie pour chaque passage : `content` (texte du chunk), `document_title`, `institution_code`, `source_type`, `page_number`, `version_number`, `score`, `bm25_rank`, `dense_rank` — tout pour **grounder la réponse et citer les sources**.
+# 2. Tout lancer avec Docker (db + backend + frontend)
+docker compose up -d --build
+docker compose ps                        # db healthy, backend Up, frontend Up
 
-Champs utiles pour ton prompt :
-- `normalized_query` / `expanded_query` : la question comprise (intention + alias FR/EN) — utile si tu dois reformuler la question pour le LLM.
-- `entities` : `{institutions, programs, years, amounts}` extraits de la question brute (ex. `programs: ["GLID"]`) — utile pour cadrer le prompt et détecter « de quoi parle-t-on ».
-- La réponse prouvée par benchmark : une question en derja tunisien (`9addech les frais mta3 GLID ?`) et sa paraphrase anglaise retrouvent **le même passage** — le LLM n'a pas à traduire, le retrieval a déjà aligné l'intention.
+# 3. Vérifier
+#    Frontend : http://localhost:3000
+#    API docs : http://localhost:8000/docs
+#    Login demo : responsable.iit@smartcampus.tn / secret123
+#      (port PostgreSQL = 5434, PAS 5432 — un PostgreSQL natif Windows squatte le 5432)
 
-Règles de génération que je te recommande (cohérentes avec mes tests) :
-1. Répondre **uniquement** à partir des `results[].content` fournis + données catalogue structurées ; jamais de chiffre inventé.
-2. Si `results == []` → réponse honnête « je n'ai pas trouvé dans les documents officiels ».
-3. Citer systématiquement (document, page) — les champs sont déjà là.
-4. Tarifs/deadlines exacts → croiser avec les API catalogue (tables `tuition_fees`, `deadlines`) plutôt que le texte brut.
+# 4. Tests (doivent passer chez toi aussi)
+cd backend && pip install -r requirements.txt && python -m pytest -q   # → 91 passed
 
-## 3. Embeddings — ce que tu dois savoir
+# 5. Voir le RAG en action
+curl -X POST http://localhost:8000/api/rag/answer -H "Content-Type: application/json" \
+  -d '{"query":"9addech les frais mta3 GLID?","limit":3}'
+```
 
-- Provider configurable : `EMBEDDING_PROVIDER=mock` (défaut, offline, déterministe) ou `bge-m3` (réel, **installé et validé sur cette machine**, GPU CUDA OK).
-- Dimension **1024 fixée par la migration V4** (décision d'équipe du 2026-11-30). Si tu veux changer de modèle d'embeddings : c'est une **nouvelle migration + ré-indexation**, décision d'équipe — ne le fais pas silencieusement.
-- `sentence-transformers 5.4.1` + `torch 2.6.0+cu124` déjà installés.
-- Quirk Windows connu (déjà contourné dans le benchmark) : ne pas importer `sentence_transformers` **après** une tentative de connexion psycopg échouée (segfault natif). Le backend Docker (Linux) n'est pas concerné.
+---
 
-## 4. Évaluation — ce que j'ai déjà, ce que tu peux étendre
+## 1. Où on en est (état réel au 2026-12-06)
 
-Mon harnais (`backend/eval/retrieval_benchmark.py` + corpus/queries JSON étiquetés) mesure Recall@5, MRR, latence sur 4 configs. **Chiffres réels BGE-M3 (GPU)** :
+**Sprint 1**
+| Fait | Reste (TOI) |
+|---|---|
+| Auth JWT + rôles, catalogue complet, chat invité + claim, frontend Next.js intégré, QCM ML intégré | **Génération LLM des réponses** + **choix/justification du modèle** |
 
-| Config | Recall@5 | MRR | Latence |
-|---|---|---|---|
-| dense-only | 1.000 | 0.950 | 30 ms |
-| BM25-only | 1.000 | 0.925 | 3 ms |
-| hybride RRF | 1.000 | 0.925 | 29 ms |
-| hybride sans normalisation | 1.000 | 0.917 | 26 ms |
+**Sprint 2**
+| Fait (EK) | Reste (TOI) |
+|---|---|
+| SA-39/43/47 documents + sync vecteurs | — |
+| SA-51 retrieval hybride BM25+dense+RRF + normalisation Arabizi/Derja | — |
+| SA-52 réponse groundée **sans LLM** (extraits verbatim cités, refus, multilingue fr/ar/en/zh) — c'est ton **placeholder contractuel** | **Remplacer la génération extractive par ton LLM** |
+| SA-56 harnais d'évaluation des réponses (refusal 1.0 / coverage 1.0 / groundedness 1.0) | **Benchmark de TON LLM** contre cette baseline |
 
-Lecture honnête : corpus petit (4 docs, 16 chunks) → recall saturé ; ces chiffres valident la chaîne et le classement relatif des configs, pas un corpus de production.
+---
 
-Pour l'évaluation **des réponses** (ta périmètre) : tu peux réutiliser le même pattern (corpus étiqueté JSON + script qui écrit un rapport JSON). Ne fabrique jamais de scores — tout chiffre doit sortir d'une exécution réelle, comme les miens.
+## 2. Ce que tu dois faire — pas à pas
 
-## 5. Ce qu'il te reste à faire
+### Étape 1 : créer `backend/services/llm_service.py`
+Un seul fichier neuf, avec une fonction du genre :
 
-1. Génération de réponses LLM groundée sur `results[]` + citations (avec YE qui orchestre).
-2. Gestion FR/AR/derja dans la réponse (le retrieval comprend déjà la question dans les trois).
-3. Évaluation qualité des réponses (faithfulness, citation correcte) avec ton propre harnais.
-4. Si tu touches au prompt/LLM : aucun changement de mon côté nécessaire — le contrat `SearchResponse` est stable.
+```python
+def generate_grounded_answer(query: str, contexts: list[RetrievedChunk], language: str) -> str:
+    """Prompt système : réponds UNIQUEMENT à partir des contextes fournis,
+    dans la langue `language`, cite [1],[2]..., si les contextes ne suffisent
+    pas → dis que tu ne sais pas."""
+```
 
-## 6. Environnement
+### Étape 2 : brancher dans `backend/services/answer_service.py`
+Dans `grounded_answer()`, la partie `_assemble(citations, language)` (assemblage verbatim) est ton **point d'échange** :
 
-- PostgreSQL dev : **port 5434** (5432 occupé par un service natif Windows). `docker compose up -d db migrate`.
-- Benchmark réel : `cd backend && EMBEDDING_PROVIDER=bge-m3 python -m eval.retrieval_benchmark`.
-- Tests : `cd backend && python -m pytest -q` → 81 passed.
+```python
+# avant (extractif, garanti sans hallucination)
+answer = _assemble(supporting, language)
+# après (ton LLM)
+answer = llm_service.generate_grounded_answer(query, supporting, language)
+```
+
+**Contrat à ne JAMAIS casser** : `AnswerResponse {query, expanded_query, answer, refused, confidence, language, citations[]}`. La route `POST /api/rag/answer`, les tests et le frontend (`frontend/src/lib/api.ts`) en dépendent. Si ton LLM ne trouve pas de support → garder `refused=True` (la logique `supporting = [c for c in results if c.bm25_rank is not None]` est déjà écrite, réutilise-la).
+
+### Étape 3 : tool calling (avec YE)
+Exposer le backend comme outils pour l'agent de YE : `rag_search`, `rag_answer`, `list_programs`, `program_fees`, `admission_conditions`, `deadlines`, `qcm_submit`. La recette complète (schémas JSON des tools, exemples) est dans `docs/RAG_GUIDE.fr.md` §5.
+
+### Étape 4 : benchmark de ton LLM
+Réutiliser `backend/eval/answer_benchmark.py` + `eval/answer_queries.json` (9 requêtes étiquetées fr/tn/en dont 3 sans réponse). Métriques à produire : faithfulness (pas de chiffre inventé), citation recall, refusal accuracy, **fidélité de langue** (répondre en arabe/derja quand la question l'est), latence p50/p95, coût. Compare avec la baseline extractive (1.0/1.0/1.0) — sois honnête, tout chiffre doit sortir d'une exécution réelle.
+
+---
+
+## 3. Input → ton code → output
+
+```
+question utilisateur
+  → [DÉJÀ FAIT] normalisation + retrieval hybride → chunks pertinents citables
+  → [DÉJÀ FAIT] détection de langue (services/language_detect.py) → fr/ar/en/zh
+  → [TOI] LLM : réponse fluide dans la langue, groundée sur les chunks, citations [1][2]
+  → [DÉJÀ FAIT] AnswerResponse → frontend (bulle de chat) — rien à changer côté UI
+```
+
+---
+
+## 4. Astuces — choix du LLM
+
+- **Deux options** : (a) **API** — Grok (xAI), OpenAI, Gemini via une seule variable d'env ; (b) **local** — Ollama + un modèle (qwen2.5, mistral, llama3.1).
+- **Ma recommandation** : développe d'abord avec une **API** (rapide, tool calling natif, bon arabe), et ajoute Ollama comme provider alternatif pour la démo sans internet. Fais un `LLM_PROVIDER` configurable exactement comme `EMBEDDING_PROVIDER` (mock/bge-m3) — le pattern existe déjà dans `services/embedding_service.py`, copie-le.
+- **Critères de choix à justifier** (c'est demandé dans le Sprint 1) : qualité arabe/derja, tool calling, latence, coût, local vs cloud. Teste sur les 9 requêtes du benchmark, pas sur ton intuition.
+- **Pièges Windows** : `NO_PROXY` contenant `[::1]` casse httpx ; console cp1252 → crash sur l'arabe (mettre `PYTHONUTF8=1`) ; ne pas importer `sentence_transformers` après un échec psycopg (segfault) — le backend Docker (Linux) n'est pas concerné.
+- **Embeddings** : dimension 1024 (BGE-M3) fixée par la migration V4 — changer de modèle d'embeddings = nouvelle migration + ré-indexation = décision d'équipe, jamais en solo.
+
+---
+
+## 5. Avant de dire « c'est fini »
+
+1. `python -m pytest -q` → 91 passed (tes modifs ne cassent pas les tests existants ; adapte `test_answer.py` si le format de réponse change, mais garde les assertions de groundedness/refus).
+2. `python -m eval.answer_benchmark` → rapport JSON réel avec ton LLM.
+3. Docker stack : `docker compose up -d --build` + test live en arabe et en derja.
+4. Commit petit, sur une branche à toi issue de `integration/compass-ai`.
+
+Questions → EK. Le contrat est stable, le reste est à toi.
