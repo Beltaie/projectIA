@@ -1,7 +1,7 @@
 services:
   db:
     image: pgvector/pgvector:pg16
-    container_name: smartcampus-db
+    container_name: smartcampus-test-db
     environment:
       POSTGRES_DB: smartcampus
       POSTGRES_USER: smartcampus
