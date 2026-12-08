@@ -1,0 +1,44 @@
+{
+  "documents": [
+    {
+      "key": "tarifs",
+      "institution": "IIT",
+      "source_type": "TARIFS",
+      "title": "Tarifs officiels 2026-2027",
+      "pages": [
+        "Les frais de scolarité de la licence informatique sont de 3500 TND par an. Les frais du cycle ingénieur GLID sont de 6000 TND par an. معالم الدراسة في licence informatique هي 3500 دينار في السنة.",
+        "Une promotion de 10% est accordée aux étudiants boursiers pour l'année 2026-2027."
+      ]
+    },
+    {
+      "key": "calendrier",
+      "institution": "IIT",
+      "source_type": "CALENDRIER",
+      "title": "Calendrier académique",
+      "pages": [
+        "La session de janvier des examens commence le 10 janvier 2027. La session de juin commence le 5 juin 2027. تبدأ دورة امتحانات يناير يوم 10 يناير 2027.",
+        "Les inscriptions aux examens sont ouvertes du 1 au 20 décembre 2026."
+      ]
+    },
+    {
+      "key": "admission",
+      "institution": "IIT",
+      "source_type": "REGLEMENT",
+      "title": "Conditions d'admission",
+      "pages": [
+        "L'admission au cycle préparatoire exige un baccalauréat sciences avec une moyenne minimale de 12 sur 20. شروط القبول في الدورة التحضيرية: بكالوريا علوم بمعدل أدنى 12 من 20.",
+        "L'admission au cycle ingénieur exige une prépa ou une licence avec concours."
+      ]
+    },
+    {
+      "key": "brochure",
+      "institution": "ISB",
+      "source_type": "BROCHURE",
+      "title": "Brochure licence finance",
+      "pages": [
+        "The finance licence covers corporate finance, accounting and markets. Tuition is 3000 TND per year.",
+        "La licence en finance forme aux métiers de la banque et de l'assurance."
+      ]
+    }
+  ]
+}

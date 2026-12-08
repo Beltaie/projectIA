@@ -131,7 +131,13 @@ def setup_test_database():
 
 @pytest.fixture
 def client():
-    return TestClient(app)
+    # Le fixture `client` du conftest (autres modules) vide dependency_overrides
+    # en teardown : on re-applique l'override isole de ce module a chaque test.
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides[get_db] = override_get_db
 
 
 # =========================================================================

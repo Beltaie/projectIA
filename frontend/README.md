@@ -1,38 +1,36 @@
-# SmartCampus AI — Frontend (Sprint 1)
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-Modern, responsive, agentic conversational frontend for **SmartCampus AI** (IIT & ISB Sfax).
+## Getting Started
 
-## Architecture & Features
+First, run the development server:
 
-- **Multi-lingual Support**: French, Tunisian Arabic, and Arabizi input recognition with live code-switching support.
-- **Progressive Profiling**: Automatically extracts candidate signals (Baccalauréat series, academic interests, career goals) and updates an interactive profile completion gauge.
-- **RAG Citations & Grounding**: Visual badges with instant document modal inspection (source document, section, excerpt, confidence score).
-- **Program Recommendation & Comparison**: Interactive cards comparing IIT & ISB curricula (Licence, Prépa Intégrée, Cycle Ingénieur Génie Logiciel, Business Intelligence) with match scores and prerequisites.
-- **Multimodal (Voice STT / Text)**: Simulated Whisper voice recording trigger with real-time waveform states.
-- **Pre-Registration & Adaptive QCM Preview**: Pre-filled registration flow and 3-question adaptive evaluation test.
-- **FastAPI Backend Integration**:
-  - Automatically queries `http://localhost:8000/health` (pre-configured for port 5173 CORS in `backend/config/settings.py`).
-  - Seamless fallback to intelligent local simulation if backend is offline or undergoing maintenance.
-  - Aligned with backend standardized error schema (`{"error": {"code": "...", "message": "..."}}`).
-
-## Tech Stack
-
-- **Framework**: React 19 + TypeScript + Vite
-- **Styling**: Tailwind CSS + Custom Glassmorphism Theme (IIT & ISB brand colors)
-- **Icons**: Lucide React
-
-## Setup & Run
-
-### 1. Development Mode
-```powershell
-cd frontend
-npm install
+```bash
 npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
-Runs locally at: `http://localhost:5173`
 
-### 2. Production Build
-```powershell
-npm run build
-npm run preview
-```
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+## Learn More
+
+To learn more about Next.js, take a look at the following resources:
+
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

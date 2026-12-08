@@ -1,0 +1,676 @@
+{
+  "provider": "bge-m3",
+  "embedding_dim": 1024,
+  "queries": 20,
+  "configs": {
+    "dense_only": {
+      "recall@5": 1.0,
+      "mrr": 0.95,
+      "latency_ms_avg": 30.2,
+      "per_query": [
+        {
+          "query": "Quels sont les frais de scolarité de la licence informatique ?",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais du cycle ingénieur GLID ?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "3addech tarif licence informatique?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "promotion étudiants boursiers 2026-2027",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "متى تبدأ دورة امتحانات يناير ؟",
+          "lang": "ar",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "when does the June exam session start?",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "inscription examens décembre",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chourta el 9oboul fi cycle préparatoire?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "moyenne minimale baccalauréat admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "concours cycle ingénieur admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "tuition fee finance licence ISB",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "métiers banque assurance finance",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence informatique ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chhal soum el mon7a mta3 les boursiers ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "imta tebda el imtihanet mta3 جانفي ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "win najem nsajel rouhi fel imtihanet mta3 juin ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "chnouwa chourout el 9oboul mta3 bac ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "kifeh najem nsajel fil concours cycle ingénieur ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence finance ISB ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "imtihanet juin imta ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        }
+      ]
+    },
+    "bm25_only": {
+      "recall@5": 1.0,
+      "mrr": 0.925,
+      "latency_ms_avg": 3.0,
+      "per_query": [
+        {
+          "query": "Quels sont les frais de scolarité de la licence informatique ?",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais du cycle ingénieur GLID ?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "3addech tarif licence informatique?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "promotion étudiants boursiers 2026-2027",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "متى تبدأ دورة امتحانات يناير ؟",
+          "lang": "ar",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "when does the June exam session start?",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "inscription examens décembre",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chourta el 9oboul fi cycle préparatoire?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "moyenne minimale baccalauréat admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "concours cycle ingénieur admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "tuition fee finance licence ISB",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "métiers banque assurance finance",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence informatique ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chhal soum el mon7a mta3 les boursiers ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "imta tebda el imtihanet mta3 جانفي ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "win najem nsajel rouhi fel imtihanet mta3 juin ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "chnouwa chourout el 9oboul mta3 bac ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "kifeh najem nsajel fil concours cycle ingénieur ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence finance ISB ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "imtihanet juin imta ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        }
+      ]
+    },
+    "hybrid_rrf": {
+      "recall@5": 1.0,
+      "mrr": 0.925,
+      "latency_ms_avg": 29.3,
+      "per_query": [
+        {
+          "query": "Quels sont les frais de scolarité de la licence informatique ?",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais du cycle ingénieur GLID ?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "3addech tarif licence informatique?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "promotion étudiants boursiers 2026-2027",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "متى تبدأ دورة امتحانات يناير ؟",
+          "lang": "ar",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "when does the June exam session start?",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "inscription examens décembre",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chourta el 9oboul fi cycle préparatoire?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "moyenne minimale baccalauréat admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "concours cycle ingénieur admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "tuition fee finance licence ISB",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "métiers banque assurance finance",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence informatique ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chhal soum el mon7a mta3 les boursiers ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "imta tebda el imtihanet mta3 جانفي ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "win najem nsajel rouhi fel imtihanet mta3 juin ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "chnouwa chourout el 9oboul mta3 bac ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "kifeh najem nsajel fil concours cycle ingénieur ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence finance ISB ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "imtihanet juin imta ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        }
+      ]
+    },
+    "hybrid_rrf_no_normalization": {
+      "recall@5": 1.0,
+      "mrr": 0.917,
+      "latency_ms_avg": 25.6,
+      "per_query": [
+        {
+          "query": "Quels sont les frais de scolarité de la licence informatique ?",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais du cycle ingénieur GLID ?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "3addech tarif licence informatique?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "promotion étudiants boursiers 2026-2027",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "متى تبدأ دورة امتحانات يناير ؟",
+          "lang": "ar",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "when does the June exam session start?",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "inscription examens décembre",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chourta el 9oboul fi cycle préparatoire?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "moyenne minimale baccalauréat admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "concours cycle ingénieur admission",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "tuition fee finance licence ISB",
+          "lang": "en",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "métiers banque assurance finance",
+          "lang": "fr",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence informatique ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chhal soum el mon7a mta3 les boursiers ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "imta tebda el imtihanet mta3 جانفي ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "win najem nsajel rouhi fel imtihanet mta3 juin ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 3
+        },
+        {
+          "query": "chnouwa chourout el 9oboul mta3 bac ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "kifeh najem nsajel fil concours cycle ingénieur ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence finance ISB ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "imtihanet juin imta ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        }
+      ]
+    }
+  },
+  "note": "Mesures réelles produites par eval.retrieval_benchmark. Avec le provider mock, le dense mesure un recouvrement de tokens, pas une sémantique cross-lingue : relancer avec EMBEDDING_PROVIDER=bge-m3 pour les mesures sémantiques.",
+  "tunisian_subset_before_after": {
+    "avant_sans_normalisation": {
+      "queries": 12,
+      "recall@5": 1.0,
+      "mrr": 0.861,
+      "per_query": [
+        {
+          "query": "9addech les frais du cycle ingénieur GLID ?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "3addech tarif licence informatique?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "متى تبدأ دورة امتحانات يناير ؟",
+          "lang": "ar",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chourta el 9oboul fi cycle préparatoire?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence informatique ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chhal soum el mon7a mta3 les boursiers ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "imta tebda el imtihanet mta3 جانفي ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "win najem nsajel rouhi fel imtihanet mta3 juin ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 3
+        },
+        {
+          "query": "chnouwa chourout el 9oboul mta3 bac ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "kifeh najem nsajel fil concours cycle ingénieur ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence finance ISB ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "imtihanet juin imta ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        }
+      ]
+    },
+    "apres_normalisation_alias": {
+      "queries": 12,
+      "recall@5": 1.0,
+      "mrr": 0.875,
+      "per_query": [
+        {
+          "query": "9addech les frais du cycle ingénieur GLID ?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "3addech tarif licence informatique?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "متى تبدأ دورة امتحانات يناير ؟",
+          "lang": "ar",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chourta el 9oboul fi cycle préparatoire?",
+          "lang": "arabizi",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence informatique ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "chhal soum el mon7a mta3 les boursiers ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "imta tebda el imtihanet mta3 جانفي ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "win najem nsajel rouhi fel imtihanet mta3 juin ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "chnouwa chourout el 9oboul mta3 bac ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "kifeh najem nsajel fil concours cycle ingénieur ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 1
+        },
+        {
+          "query": "9addech les frais mta3 licence finance ISB ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        },
+        {
+          "query": "imtihanet juin imta ?",
+          "lang": "tn",
+          "hit": true,
+          "rank": 2
+        }
+      ]
+    }
+  }
+}
