@@ -11,6 +11,7 @@ from models.chat import ChatMessage, ChatSession
 from models.document import Document, DocumentChunk, DocumentVersion, SyncJob
 from models.user import CandidateProfile, User
 from models.application import Application, ApplicationReview, InterviewSlot
+from models.agent import AgentConversationState, AgentPendingConfirmation, AgentToolConfig
 
 __all__ = [
     "Institution",
@@ -31,4 +32,7 @@ __all__ = [
     "DocumentVersion",
     "DocumentChunk",
     "SyncJob",
+    "AgentToolConfig",
+    "AgentPendingConfirmation",
+    "AgentConversationState",
 ]
