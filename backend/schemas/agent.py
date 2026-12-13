@@ -87,5 +87,8 @@ class AgentAskResponse(BaseModel):
     citations: List[AgentSourceCitation] = Field(default_factory=list)
     pending_confirmation: Optional[PendingConfirmationOut] = None
     recommendations: List[Dict[str, Any]] = Field(default_factory=list)
+    available_slots: List[Dict[str, Any]] = Field(default_factory=list)
+    workflow_summary: Optional[Dict[str, Any]] = None
+    interview_session: Optional[Dict[str, Any]] = None
     application_created: Optional[Dict[str, Any]] = None
     profile: Optional[CandidateProfileInput] = None  # profile known so far (orientation turns only)

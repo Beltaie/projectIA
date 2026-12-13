@@ -7,6 +7,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    JSON,
     Numeric,
     SmallInteger,
     String,
@@ -64,6 +65,9 @@ class Program(Base):
     )
     deadlines: Mapped[List["Deadline"]] = relationship(
         "Deadline", back_populates="program", cascade="all, delete-orphan"
+    )
+    courses: Mapped[List["ProgramCourse"]] = relationship(
+        "ProgramCourse", back_populates="program", cascade="all, delete-orphan", order_by="ProgramCourse.id"
     )
 
     __table_args__ = (
@@ -189,4 +193,41 @@ class FeePromotion(Base):
         CheckConstraint("end_date >= start_date", name="chk_promo_dates"),
         CheckConstraint("discount_type IN ('PERCENTAGE','FIXED')", name="chk_promo_type"),
         CheckConstraint("discount_value > 0", name="chk_promo_value"),
+    )
+
+
+class ProgramCourse(Base):
+    __tablename__ = "program_courses"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    program_id: Mapped[int] = mapped_column(
+        ForeignKey("programs.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    code: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    semester: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    academic_year: Mapped[Optional[str]] = mapped_column(String(9), nullable=True)
+    credits: Mapped[Optional[float]] = mapped_column(Numeric(5, 2), nullable=True)
+    hours_total: Mapped[Optional[float]] = mapped_column(Numeric(6, 2), nullable=True)
+    hours_lecture: Mapped[Optional[float]] = mapped_column(Numeric(6, 2), nullable=True)
+    hours_td_tp: Mapped[Optional[float]] = mapped_column(Numeric(6, 2), nullable=True)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    competencies: Mapped[List[str]] = mapped_column(JSON, default=list, nullable=False)
+    is_required: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    source: Mapped[str] = mapped_column(Text, default="OFFICIAL SYLLABUS", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    program: Mapped["Program"] = relationship("Program", back_populates="courses")
+
+    __table_args__ = (
+        CheckConstraint("credits IS NULL OR (credits >= 0 AND credits <= 60)", name="chk_prog_course_credits"),
+        CheckConstraint(
+            "hours_total IS NULL OR (hours_total >= 0 AND hours_total <= 500)",
+            name="chk_prog_course_hours_total",
+        ),
+        CheckConstraint("hours_lecture IS NULL OR hours_lecture >= 0", name="chk_prog_course_hours_cm"),
+        CheckConstraint("hours_td_tp IS NULL OR hours_td_tp >= 0", name="chk_prog_course_hours_tdtp"),
     )

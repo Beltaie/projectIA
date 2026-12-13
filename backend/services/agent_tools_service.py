@@ -580,3 +580,137 @@ def evaluate_orientation_profile(
         "question": None,
         "recommendations": [item[2] for item in scored[:3]],
     }
+
+
+# ---------------------------------------------------------------------------
+# Pre-registration & Interview slot field extraction (SA-76)
+# ---------------------------------------------------------------------------
+
+_PHONE_EXPLICIT_RE = re.compile(
+    r"\b(?:t[eé]l[eé]?phone|t[eé]l|num[eé]ro|gsm|mobile|phone|whatsapp|هاتف|نومرو)\b\s*[:=\-]?\s*(\+?[\d][\d\s\-\.]{6,16}\d)",
+    re.IGNORECASE,
+)
+_PHONE_FALLBACK_RE = re.compile(
+    r"(?<!\d)(\+?216[\s\-]?\d{2}[\s\-]?\d{3}[\s\-]?\d{3}|[24579]\d[\s\-]?\d{3}[\s\-]?\d{3})(?!\d)"
+)
+_BAC_YEAR_RE = re.compile(
+    r"\b(?:bac(?:calaur[eé]at)?(?:\s+[\w'-]+){0,3}|ann[eé]e\s+(?:du\s+)?bac|obtenu\s+en|promo(?:tion)?)\s*[:=\-]?\s*(19\d{2}|20[0-3]\d)\b",
+    re.IGNORECASE,
+)
+_BAC_SECTION_RE = re.compile(
+    r"\b(?:bac(?:calaur[eé]at)?\s+(?:section\s+|en\s+)?|section\s*[:=\-]?\s*)(math[eé]matiques?|maths|sciences(?:\s+exp[eé]rimentales?)?|informatique|technique|[eé]conomie(?:\s+et\s+gestion)?|lettres|sport)\b",
+    re.IGNORECASE,
+)
+_LEVEL_EXPLICIT_RE = re.compile(
+    r"\b(?:niveau\s*[:=\-]?\s*)?(terminale|bac\s*\+\s*\d|l[123]|m[12]|prepa|pr[eé]pa(?:ratoire)?)\b",
+    re.IGNORECASE,
+)
+_MOTIVATION_RE = re.compile(
+    r"\b(?:motivation|commentaire|notes?|remarque)\b\s*[:=\-]\s*([^\n]+)",
+    re.IGNORECASE,
+)
+_SLOT_ID_EXPLICIT_RE = re.compile(
+    r"(?:cr[eé]neau|creneau|slot|rdv|rendez[\s\-]?vous|entretien|num[eé]ro|numero|n°|#)\s*[:=#n°]?\s*(\d{1,7})\b",
+    re.IGNORECASE,
+)
+_BARE_NUMBER_RE = re.compile(r"^\s*(?:le\s+|#|n°\s*)?(\d{1,7})\s*[.!?]?\s*$", re.IGNORECASE)
+_APP_NUMBER_RE = re.compile(r"\b(APP-\d{4}-[A-Z0-9]{4,12})\b", re.IGNORECASE)
+_APP_ID_RE = re.compile(
+    r"\b(?:candidature|pr[eé]inscription|preinscription|dossier)\s*#?\s*(\d{1,7})\b",
+    re.IGNORECASE,
+)
+
+
+def parse_preregistration_fields_from_text(query: str) -> Dict[str, Any]:
+    """Extract progressive pre-registration fields present in a candidate message."""
+    lower = query.lower()
+    norm = normalize_for_matching(query)
+    profile = parse_profile_from_text(query)
+
+    parsed: Dict[str, Any] = {}
+
+    phone_match = _PHONE_EXPLICIT_RE.search(query) or _PHONE_FALLBACK_RE.search(query)
+    if phone_match:
+        raw_phone = re.sub(r"[\s\-\.]+", "", phone_match.group(1).strip())
+        digits_only = raw_phone.lstrip("+")
+        if 8 <= len(digits_only) <= 15:
+            parsed["phone"] = raw_phone
+
+    sec_match = _BAC_SECTION_RE.search(query)
+    if sec_match:
+        parsed["bac_type"] = " ".join(sec_match.group(1).split()).capitalize()
+    elif profile.diplome:
+        parsed["bac_type"] = profile.diplome
+
+    yr_match = _BAC_YEAR_RE.search(lower)
+    if yr_match:
+        year_val = int(yr_match.group(1))
+        if 1990 <= year_val <= 2035:
+            parsed["bac_year"] = year_val
+
+    if profile.moyenne is not None:
+        parsed["bac_average"] = profile.moyenne
+
+    lvl_match = _LEVEL_EXPLICIT_RE.search(lower)
+    if lvl_match:
+        raw_lvl = " ".join(lvl_match.group(1).split()).lower()
+        if raw_lvl == "terminale":
+            parsed["current_level"] = "Terminale"
+        elif raw_lvl.startswith("bac"):
+            parsed["current_level"] = raw_lvl.replace(" ", "").capitalize()
+        elif raw_lvl.startswith(("prepa", "prépa")):
+            parsed["current_level"] = "Prépa"
+        else:
+            parsed["current_level"] = raw_lvl.upper()
+    elif profile.niveau and not profile.niveau.startswith("Moyenne "):
+        parsed["current_level"] = profile.niveau
+
+    if re.search(r"\biit\b", norm):
+        parsed["target_campus"] = "IIT"
+    elif re.search(r"\bisb\b", norm):
+        parsed["target_campus"] = "ISB"
+
+    if profile.objectifs:
+        parsed["career_objective"] = profile.objectifs
+
+    mot_match = _MOTIVATION_RE.search(query)
+    if mot_match:
+        parsed["motivation_text"] = mot_match.group(1).strip()[:2000]
+
+    if re.search(r"\b(brouillon|draft|sans\s+soumettre)\b", norm):
+        parsed["save_as_draft"] = True
+
+    return parsed
+
+
+def parse_interview_booking_fields_from_text(
+    query: str,
+    *,
+    allow_bare_number: bool = False,
+) -> Dict[str, Any]:
+    """Extract slot ID, application identifier, and modality from a candidate message."""
+    norm = normalize_for_matching(query)
+    parsed: Dict[str, Any] = {}
+
+    slot_match = _SLOT_ID_EXPLICIT_RE.search(query)
+    if slot_match:
+        parsed["slot_id"] = int(slot_match.group(1))
+    elif allow_bare_number:
+        bare = _BARE_NUMBER_RE.match(query)
+        if bare:
+            parsed["slot_id"] = int(bare.group(1))
+
+    app_num_match = _APP_NUMBER_RE.search(query)
+    if app_num_match:
+        parsed["application_number"] = app_num_match.group(1).upper()
+
+    app_id_match = _APP_ID_RE.search(query)
+    if app_id_match:
+        parsed["application_id"] = int(app_id_match.group(1))
+
+    if re.search(r"\b(en\s+ligne|online|visio|distance)\b", norm):
+        parsed["modality"] = "ONLINE"
+    elif re.search(r"\b(presentiel|sur\s+place|campus|en\s+personne)\b", norm):
+        parsed["modality"] = "PRESENTIAL"
+
+    return parsed

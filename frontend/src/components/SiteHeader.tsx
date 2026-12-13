@@ -5,7 +5,7 @@ import { useState } from "react";
 import AuthModal from "@/components/AuthModal";
 import { useAuth } from "@/context/AuthContext";
 
-const ADMIN_ROLES = ["admin", "direction", "responsable_iit", "responsable_isb"];
+const ADMIN_ROLES = ["administrateur", "responsable"];
 
 export default function SiteHeader() {
   const { user, logout, loading } = useAuth();

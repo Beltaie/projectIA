@@ -11,16 +11,16 @@ from threading import Lock
 from typing import Any, Deque, Dict, Optional, Tuple
 import uuid
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from core.errors import AppError
-from models.agent import AgentPendingConfirmation, AgentToolConfig
-from models.application import Application
-from models.catalog import Program
+from models.agent import AgentConversationState, AgentPendingConfirmation, AgentToolConfig
 from models.user import User
 from schemas.agent import PendingConfirmationOut
-from services.agent_config_service import get_tool_config
+from schemas.interview import InterviewConfirmRequest
+from services.agent_config_service import MUTATING_TOOLS, get_tool_config
+from services.application_service import upsert_agent_preregistration
+from services.interview_service import confirm_interview_slot
 
 _RATE_WINDOW_SECONDS = 300
 _DUPLICATE_WINDOW_SECONDS = 60
@@ -190,67 +190,89 @@ def resolve_pending_confirmation(
             code="agent_tool_not_allowed",
         )
 
-    if record.tool_name != "pre_register":
+    if record.tool_name not in MUTATING_TOOLS:
         raise AppError(f"Outil non supporté pour confirmation : {record.tool_name}", status_code=400, code="unsupported_tool")
 
     payload = json.loads(record.payload_json)
-    program_id = int(payload["program_id"])
-    academic_year = str(payload["academic_year"])
-    motivation_text = payload.get("motivation_text")
+    session_key = record.session_key
 
-    program = db.get(Program, program_id)
-    if program is None or not program.is_active:
-        raise AppError("Formation introuvable ou inactive.", status_code=404, code="program_not_found")
+    def _clear_workflow_state() -> None:
+        state_row = db.get(AgentConversationState, session_key)
+        if state_row is not None and state_row.awaiting in {"pre_register", "book_interview"}:
+            state_row.awaiting = None
+            state_row.workflow_json = "{}"
 
-    existing = db.scalar(
-        select(Application).where(
-            Application.candidate_id == actor_user.id,
-            Application.program_id == program_id,
-            Application.academic_year == academic_year,
-        )
-    )
-    if existing is not None:
+    if record.tool_name == "pre_register":
+        application, program, outcome = upsert_agent_preregistration(db, actor_user, payload)
         record.status = "CONFIRMED"
+        _clear_workflow_state()
         db.commit()
+        db.refresh(application)
+
+        if outcome == "already_exists":
+            msg_text = (
+                f"Vous avez déjà une candidature ({application.application_number}) "
+                f"pour {program.code} ({application.academic_year})."
+            )
+        elif application.status == "DRAFT":
+            msg_text = (
+                f"Brouillon de préinscription enregistré sous le numéro {application.application_number} "
+                f"pour {program.name_fr} ({program.code})."
+            )
+        else:
+            msg_text = (
+                f"Préinscription confirmée et enregistrée sous le numéro {application.application_number} "
+                f"pour {program.name_fr} ({program.code})."
+            )
+
         return {
-            "status": "already_exists",
+            "status": outcome,
             "tool_name": record.tool_name,
-            "message": f"Vous avez déjà une candidature ({existing.application_number}) pour {program.code} ({academic_year}).",
+            "message": msg_text,
             "application": {
-                "id": existing.id,
-                "application_number": existing.application_number,
-                "program_id": existing.program_id,
+                "id": application.id,
+                "application_number": application.application_number,
+                "program_id": application.program_id,
                 "program_code": program.code,
-                "academic_year": existing.academic_year,
-                "status": existing.status,
+                "academic_year": application.academic_year,
+                "status": application.status,
             },
+            "interview": None,
         }
 
-    app_number = f"APP-{academic_year[:4]}-{secrets.token_hex(3).upper()}"
-    application = Application(
-        application_number=app_number,
-        candidate_id=actor_user.id,
-        program_id=program_id,
-        academic_year=academic_year,
-        status="SUBMITTED",
-        motivation_text=motivation_text,
-        submitted_at=now,
-    )
-    db.add(application)
-    record.status = "CONFIRMED"
+    # record.tool_name == "book_interview"
+    slot_id = int(payload["slot_id"])
+    application_id = int(payload["application_id"])
+    try:
+        slot_out = confirm_interview_slot(
+            db,
+            slot_id=slot_id,
+            actor=actor_user,
+            payload=InterviewConfirmRequest(
+                application_id=application_id,
+                interview_notes=payload.get("interview_notes"),
+            ),
+        )
+    except AppError:
+        refreshed_record = db.get(AgentPendingConfirmation, token)
+        if refreshed_record is not None and refreshed_record.status == "PENDING":
+            refreshed_record.status = "CANCELLED"
+            db.commit()
+        raise
+
+    refreshed_record = db.get(AgentPendingConfirmation, token)
+    if refreshed_record is not None:
+        refreshed_record.status = "CONFIRMED"
+    _clear_workflow_state()
     db.commit()
-    db.refresh(application)
 
     return {
         "status": "confirmed",
         "tool_name": record.tool_name,
-        "message": f"Préinscription confirmée et enregistrée sous le numéro {application.application_number} pour {program.name_fr} ({program.code}).",
-        "application": {
-            "id": application.id,
-            "application_number": application.application_number,
-            "program_id": application.program_id,
-            "program_code": program.code,
-            "academic_year": application.academic_year,
-            "status": application.status,
-        },
+        "message": (
+            f"Rendez-vous confirmé sur le créneau #{slot_out.id} "
+            f"le {slot_out.scheduled_at.strftime('%Y-%m-%d %H:%M UTC')} ({slot_out.modality})."
+        ),
+        "application": None,
+        "interview": slot_out.model_dump(mode="json"),
     }

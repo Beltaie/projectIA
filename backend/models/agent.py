@@ -53,12 +53,13 @@ class AgentPendingConfirmation(Base):
 
 
 class AgentConversationState(Base):
-    """Per-conversation agent memory (SA-66): partial candidate profile and pending question."""
+    """Per-conversation agent memory (SA-66 / SA-76): partial profile, workflow data, and pending step."""
 
     __tablename__ = "agent_conversation_states"
 
     session_key: Mapped[str] = mapped_column(String(128), primary_key=True)
     profile_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    workflow_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
     awaiting: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=func.now(), onupdate=func.now(), nullable=False

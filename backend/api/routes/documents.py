@@ -1,13 +1,9 @@
-import os
-from pathlib import Path
 from typing import List, Optional
-from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from config.settings import settings
 from core.errors import AppError
 from database import get_db
 from models.catalog import Institution
@@ -15,11 +11,17 @@ from models.document import Document, DocumentVersion, SyncJob
 from models.user import User
 from schemas.document import DocumentDetailOut, DocumentOut, SOURCE_TYPE_VALUES
 from services.auth_service import require_roles
+from services.file_storage import (
+    ALLOWED_DOCUMENT_EXTENSIONS,
+    delete_stored_file,
+    save_upload_file,
+    validate_extension,
+)
 from services.sync_worker import SyncRunReport, process_pending_jobs
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 
-ALLOWED_EXTENSIONS = {".pdf", ".docx"}
+ALLOWED_EXTENSIONS = ALLOWED_DOCUMENT_EXTENSIONS
 MANAGER_ROLES = ["RESPONSABLE", "ADMINISTRATEUR"]
 
 
@@ -41,33 +43,29 @@ async def upload_document(
             status_code=400,
             code="invalid_source_type",
         )
-    extension = os.path.splitext(file.filename or "")[1].lower()
-    if extension not in ALLOWED_EXTENSIONS:
-        raise AppError(
-            "Format de fichier non supporté (PDF ou DOCX uniquement)",
-            status_code=400,
-            code="unsupported_file_type",
-        )
-    content = await file.read()
-    if len(content) > settings.document_max_upload_bytes:
-        raise AppError("Fichier trop volumineux", status_code=413, code="file_too_large")
+    validate_extension(file.filename, allowed_extensions=ALLOWED_EXTENSIONS)
     if db.get(Institution, institution_id) is None:
         raise AppError("Institution introuvable", status_code=404, code="institution_not_found")
 
-    storage = Path(settings.document_storage_dir)
-    storage.mkdir(parents=True, exist_ok=True)
-    # Stored name is a UUID; file_path is relative to settings.document_storage_dir.
-    stored_name = f"{uuid4().hex}{extension}"
-    (storage / stored_name).write_bytes(content)
-
-    document = Document(title=cleaned_title, institution_id=institution_id, source_type=source_type)
-    version = DocumentVersion(
-        document=document, file_path=stored_name, version_number=1, is_active=True
+    stored = await save_upload_file(
+        file,
+        allowed_extensions=ALLOWED_EXTENSIONS,
+        verify_signature=False,
     )
-    db.add_all([document, version])
-    db.flush()
-    db.add(SyncJob(document_id=document.id, document_version_id=version.id, operation="add"))
-    db.commit()
+
+    try:
+        document = Document(title=cleaned_title, institution_id=institution_id, source_type=source_type)
+        version = DocumentVersion(
+            document=document, file_path=stored.relative_path, version_number=1, is_active=True
+        )
+        db.add_all([document, version])
+        db.flush()
+        db.add(SyncJob(document_id=document.id, document_version_id=version.id, operation="add"))
+        db.commit()
+    except Exception:
+        db.rollback()
+        delete_stored_file(stored.relative_path)
+        raise
     db.refresh(document)
     return DocumentOut.model_validate(document)
 

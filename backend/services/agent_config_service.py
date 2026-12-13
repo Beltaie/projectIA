@@ -90,12 +90,45 @@ DEFAULT_TOOL_DEFINITIONS: List[Dict[str, object]] = [
         "allowed_roles": "CANDIDAT",
         "max_calls_per_session": 5,
     },
+    {
+        "tool_name": "interview_slots_list",
+        "category": "interview",
+        "source_type": "POSTGRES_INTERVIEWS",
+        "description": "Consulter les créneaux disponibles pour un entretien d'admission.",
+        "is_enabled": True,
+        "requires_auth": True,
+        "requires_confirmation": False,
+        "allowed_roles": "CANDIDAT,RESPONSABLE,ADMINISTRATEUR",
+        "max_calls_per_session": 30,
+    },
+    {
+        "tool_name": "book_interview",
+        "category": "interview",
+        "source_type": "POSTGRES_INTERVIEWS",
+        "description": "Réserver et confirmer un créneau d'entretien candidat (opération avec modification de données).",
+        "is_enabled": True,
+        "requires_auth": True,
+        "requires_confirmation": True,
+        "allowed_roles": "CANDIDAT",
+        "max_calls_per_session": 5,
+    },
+    {
+        "tool_name": "interactive_interview",
+        "category": "interview",
+        "source_type": "POSTGRES_INTERVIEWS",
+        "description": "Conduire un entretien interactif d'admission (sélection/génération de questions, suivi de progression et enregistrement des réponses).",
+        "is_enabled": True,
+        "requires_auth": True,
+        "requires_confirmation": False,
+        "allowed_roles": "CANDIDAT",
+        "max_calls_per_session": 50,
+    },
 ]
 
 VALID_ROLES = {"INVITE", "CANDIDAT", "RESPONSABLE", "ADMINISTRATEUR"}
 
-# Tools that modify data: explicit human confirmation can never be switched off (SA-63).
-MUTATING_TOOLS = {"pre_register"}
+# Tools that modify data: explicit human confirmation can never be switched off (SA-63 / SA-76).
+MUTATING_TOOLS = {"pre_register", "book_interview"}
 
 
 def ensure_default_tool_configs(db: Session) -> List[AgentToolConfig]:
