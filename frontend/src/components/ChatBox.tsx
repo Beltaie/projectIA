@@ -26,8 +26,6 @@ export default function ChatBox() {
   const [sending, setSending] = useState(false);
   const [confirmingToken, setConfirmingToken] = useState<string | null>(null);
   const [resolvedTokens, setResolvedTokens] = useState<Record<string, string>>({});
-  const [mode, setMode] = useState<"agent" | "llm">("agent");
-  const [useLlmRouter, setUseLlmRouter] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -75,7 +73,6 @@ export default function ChatBox() {
         sessionId,
         text.trim(),
         token || undefined,
-        { mode, useLlm: useLlmRouter },
       );
       setMessages((prev) => [...prev, user_message, assistant_message]);
     } catch (err: unknown) {
@@ -141,51 +138,18 @@ export default function ChatBox() {
             {sessionId ? ` • Session ${sessionId.slice(0, 8)}` : ""}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setMode("agent")}
-              className={`rounded-md px-2 py-1 font-medium ${
-                mode === "agent" ? "bg-[#185FA5] text-white" : "text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              Agent
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("llm")}
-              className={`rounded-md px-2 py-1 font-medium ${
-                mode === "llm" ? "bg-[#0F6E56] text-white" : "text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              Ollama LLM
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={handleNewSession}
-            className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
-          >
-            Nouvelle session
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleNewSession}
+          className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+        >
+          Nouvelle session
+        </button>
       </div>
 
-      {mode === "agent" && (
-        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-1.5 text-[11px] text-slate-600">
-          <span>Orientation, tarifs, préinscription, créneaux & entretien interactif</span>
-          <label className="flex items-center gap-1.5 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={useLlmRouter}
-              onChange={(e) => setUseLlmRouter(e.target.checked)}
-              className="rounded border-slate-300"
-            />
-            Aide Ollama
-          </label>
-        </div>
-      )}
+      <div className="border-b border-slate-100 bg-slate-50/70 px-4 py-1.5 text-[11px] text-slate-600">
+        Orientation, tarifs, préinscription, créneaux &amp; entretien interactif
+      </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50">
         {messages.length === 0 && (
@@ -283,7 +247,7 @@ export default function ChatBox() {
         {sending && (
           <div className="flex justify-start">
             <div className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs text-slate-400">
-              {mode === "llm" ? "Génération Ollama en cours..." : "Analyse en cours..."}
+              Analyse en cours...
             </div>
           </div>
         )}
@@ -297,11 +261,7 @@ export default function ChatBox() {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={
-            mode === "llm"
-              ? "Question libre au modèle local Ollama..."
-              : "Écris ta question ou démarche..."
-          }
+          placeholder="Écris ta question ou démarche..."
           disabled={!sessionId || sending}
           className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-[#185FA5] focus:outline-none disabled:bg-slate-50"
         />
