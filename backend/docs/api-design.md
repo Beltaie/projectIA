@@ -83,6 +83,15 @@ The usual path for an invité: chat freely, choose a program, register an accoun
 | GET /api/admin/ai-config | no | no | no | yes |
 | PUT /api/admin/ai-config (choix du LLM, paramètres RAG) | no | no | no | yes |
 
+### LLM local (SA-36, stateless, sans RAG)
+
+| Endpoint | Invité (session valide) | Candidat connecté (JWT) | Responsable (JWT) | Administrateur (JWT) |
+|---|---|---|---|---|
+| GET /api/llm/health | yes (`?session_id` + `X-Session-Token`) | yes | yes | yes |
+| POST /api/llm/chat | yes (`session_id` + `X-Session-Token`) | yes | yes | yes |
+
+Voir le détail complet des schémas, paramètres Ollama locaux et codes d'erreur dans [llm-api.md](llm-api.md).
+
 ## Conventions
 
 - JSON fields are snake_case (FastAPI default).

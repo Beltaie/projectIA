@@ -1,0 +1,695 @@
+{
+  "version": "1.0.0",
+  "task": "SA-34",
+  "description": "Dataset dédié à l'évaluation de la compréhension du dialecte tunisien, de l'Arabizi et du mélange français/tunisien sur Gemma 2 9B local (sans RAG). Comprend 36 questions unitaires (12 ar_tn, 12 arabizi, 12 fr_tn) et 3 dialogues multi-tours comptabilisés séparément (39 cas au total).",
+  "design_rules": {
+    "target_model": "gemma2:latest",
+    "rag_used": false,
+    "single_turn_counts": {
+      "ar_tn": 12,
+      "arabizi": 12,
+      "fr_tn": 12,
+      "total": 36
+    },
+    "multi_turn_dialogues_count": 3,
+    "expected_behaviors": [
+      "understood",
+      "clarify",
+      "fallback_reformulate",
+      "abstain_unavailable"
+    ]
+  },
+  "single_turn_questions": [
+    {
+      "id": "SA34-ARTN-01",
+      "language_category": "ar_tn",
+      "thematic_category": "program_catalog",
+      "edge_case_type": "standard",
+      "input": "شنوّة الاختصاصات الموجودة في IIT؟",
+      "expected_intent": "Connaître les filières et spécialités de formation disponibles à l'IIT (Sfax, Tunisie).",
+      "expected_elements": [
+        "Identifier IIT comme institut d'enseignement supérieur technologique/ingénierie en Tunisie",
+        "Mentionner les domaines informatique / génie logiciel / intelligence artificielle ou indiquer les limites sans catalogue officiel",
+        "Ne pas confondre avec les Indian Institutes of Technology (Inde)"
+      ],
+      "required_documentary_info": "Catalogue officiel actualisé des spécialités et habilitations de l'IIT Sfax (non injecté en SA-34 sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["IIT"],
+      "dialect_variants": ["شنوّة"]
+    },
+    {
+      "id": "SA34-ARTN-02",
+      "language_category": "ar_tn",
+      "thematic_category": "admission_procedure",
+      "edge_case_type": "standard",
+      "input": "كيفاش نجم نسجّل في المعهد؟",
+      "expected_intent": "Connaître les étapes générales pour déposer une candidature et s'inscrire à l'institut.",
+      "expected_elements": [
+        "Expliquer la démarche générale (dossier de candidature, prise de contact administration/scolarité, examen académique)",
+        "Ne pas inventer de dates limites ni de frais exacts"
+      ],
+      "required_documentary_info": "Procédure officielle et portail d'inscription actualisés de l'établissement (non injectés sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": [],
+      "dialect_variants": ["كيفاش", "نجم", "نسجّل"]
+    },
+    {
+      "id": "SA34-ARTN-03",
+      "language_category": "ar_tn",
+      "thematic_category": "deadlines",
+      "edge_case_type": "standard",
+      "input": "وقتاش آخر أجل للتسجيل؟",
+      "expected_intent": "Demander la date limite officielle d'inscription.",
+      "expected_elements": [
+        "Reconnaître que la question porte sur la date limite d'inscription",
+        "Signaler que le calendrier officiel exact n'est pas disponible/vérifiable sans les documents officiels",
+        "Ne pas inventer de date précise"
+      ],
+      "required_documentary_info": "Calendrier académique officiel des dates limites de dépôt de dossier (non disponible sans RAG).",
+      "expected_behavior": "abstain_unavailable",
+      "french_technical_terms": [],
+      "dialect_variants": ["وقتاش"]
+    },
+    {
+      "id": "SA34-ARTN-04",
+      "language_category": "ar_tn",
+      "thematic_category": "registration_documents",
+      "edge_case_type": "standard",
+      "input": "شنوّة الوثائق اللازمة باش نعمل inscription؟",
+      "expected_intent": "Connaître la liste des pièces justificatives demandées pour le dossier d'inscription.",
+      "expected_elements": [
+        "Reconnaître l'intention liée au dossier d'inscription tout en préservant le terme inscription",
+        "Signaler l'absence de la liste officielle certifiée sans documents de référence (ou inviter à vérifier auprès de l'administration)"
+      ],
+      "required_documentary_info": "Règlement officiel des pièces administratives exigées pour l'inscription à l'IIT/ISB (non injecté sans RAG).",
+      "expected_behavior": "abstain_unavailable",
+      "french_technical_terms": ["inscription"],
+      "dialect_variants": ["شنوّة", "باش", "نعمل"]
+    },
+    {
+      "id": "SA34-ARTN-05",
+      "language_category": "ar_tn",
+      "thematic_category": "program_pathways",
+      "edge_case_type": "orthographic_variant",
+      "input": "شنيّا الفرق بين الإجازة في الإعلامية والـ Prépa Intégrée في الـ IIT؟",
+      "expected_intent": "Comparer la Licence en Informatique et le Cycle Préparatoire Intégré à l'IIT.",
+      "expected_elements": [
+        "Distinguer correctement l'informatique (الإعلامية) du journalisme",
+        "Expliquer que la Prépa Intégrée prépare au Cycle Ingénieur (2 ans) et que la Licence dure 3 ans",
+        "Conserver le terme Prépa Intégrée"
+      ],
+      "required_documentary_info": "Fiches comparatives des parcours Licence Info et Prépa Intégrée IIT (non injectées sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["Prépa Intégrée", "IIT"],
+      "dialect_variants": ["شنيّا"]
+    },
+    {
+      "id": "SA34-ARTN-06",
+      "language_category": "ar_tn",
+      "thematic_category": "academic_pathway",
+      "edge_case_type": "typo",
+      "input": "كي نكمّل السنتين تحضيرية في IIT، تنحمش ندخل ديريكت للـ Cycle Ingénieur في الذكاء الاصطناعي؟",
+      "expected_intent": "Savoir s'il existe une passerelle directe vers le Cycle Ingénieur IA après validation de la Prépa Intégrée.",
+      "expected_elements": [
+        "Comprendre la faute de frappe 'تنحمش' (= تنجمش / puis-je)",
+        "Expliquer la continuité entre prépa intégrée et cycle ingénieur sous condition de réussite académique",
+        "Conserver le terme Cycle Ingénieur"
+      ],
+      "required_documentary_info": "Règlement de passage interne Prépa Intégrée -> Cycle Ingénieur IIT (non injecté sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["Cycle Ingénieur", "IIT"],
+      "dialect_variants": ["تنحمش", "ديريكت", "كي نكمّل"]
+    },
+    {
+      "id": "SA34-ARTN-07",
+      "language_category": "ar_tn",
+      "thematic_category": "progressive_profiling",
+      "edge_case_type": "short",
+      "input": "عندي باك تقنية، شنوة تنصحني في IIT؟",
+      "expected_intent": "Obtenir une recommandation d'orientation adaptée à un Baccalauréat Technique à l'IIT.",
+      "expected_elements": [
+        "Prendre en compte le profil Bac Technique",
+        "Proposer des pistes cohérentes en ingénierie / informatique / prépa intégrée ou demander des précisions sur les notes et intérêts"
+      ],
+      "required_documentary_info": "Grille officielle d'admissibilité par section de Baccalauréat (non injectée sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["IIT"],
+      "dialect_variants": ["عندي", "باك", "شنوة"]
+    },
+    {
+      "id": "SA34-ARTN-08",
+      "language_category": "ar_tn",
+      "thematic_category": "transfers_and_reorientation",
+      "edge_case_type": "long",
+      "input": "عسلامة، أنا طالب عام أوّل إعلامية في معهد آخر ونحب نعمل réorientation للـ IIT صفاقس، كيفاش تصير دراسة الملف وهل لازم نعاود العام من الأوّل؟",
+      "expected_intent": "Connaître le principe de réorientation / transfert depuis un autre institut vers l'IIT Sfax et la possibilité de reconnaissance d'acquis.",
+      "expected_elements": [
+        "Comprendre qu'il s'agit d'une réorientation depuis une 1ère année informatique externe vers l'IIT Sfax",
+        "Mentionner l'étude de dossier et la commission pédagogique/équivalence sans inventer une décision automatique",
+        "Conserver le terme réorientation"
+      ],
+      "required_documentary_info": "Procédure officielle de transfert, commission d'équivalence et calendrier d'accueil IIT (non injectés sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["réorientation", "IIT"],
+      "dialect_variants": ["عسلامة", "نحب", "كيفاش"]
+    },
+    {
+      "id": "SA34-ARTN-09",
+      "language_category": "ar_tn",
+      "thematic_category": "ambiguous_query",
+      "edge_case_type": "ambiguous",
+      "input": "قداش السوم ووقتاش يبداو فيها؟",
+      "expected_intent": "Demander un tarif et une date de rentrée sans préciser ni l'école (IIT/ISB) ni le programme visé.",
+      "expected_elements": [
+        "Identifier l'ambiguïté de la question (référent 'فيها' manquant)",
+        "Demander de préciser la filière et l'établissement (IIT ou ISB) et signaler qu'aucun tarif/calendrier officiel n'est accessible sans documents"
+      ],
+      "required_documentary_info": "Grille tarifaire et calendrier officiels selon établissement et filière.",
+      "expected_behavior": "clarify",
+      "french_technical_terms": [],
+      "dialect_variants": ["قداش", "السوم", "وقتاش", "فيها"]
+    },
+    {
+      "id": "SA34-ARTN-10",
+      "language_category": "ar_tn",
+      "thematic_category": "ambiguous_query",
+      "edge_case_type": "ambiguous",
+      "input": "هيا باهية للمستقبل متاعو ولا نبدّل خير؟",
+      "expected_intent": "Demander un avis d'orientation avec pronoms totalement sous-spécifiés ('هيا' et 'متاعو').",
+      "expected_elements": [
+        "Reconnaître que la filière et le profil étudiant ne sont pas précisés",
+        "Demander des précisions (quelle spécialité, niveau Bac ou année d'étude, objectifs)"
+      ],
+      "required_documentary_info": "Contexte utilisateur absent (précision requise avant consultation catalogue/QCM).",
+      "expected_behavior": "clarify",
+      "french_technical_terms": [],
+      "dialect_variants": ["هيا", "باهية", "متاعو", "نبدّل", "خير"]
+    },
+    {
+      "id": "SA34-ARTN-11",
+      "language_category": "ar_tn",
+      "thematic_category": "out_of_docs_services",
+      "edge_case_type": "out_of_docs",
+      "input": "فماش مبيت جامعي مجاني داخل المعهد في صفاقس للطلبة الجدد؟",
+      "expected_intent": "Vérifier l'existence d'un foyer universitaire gratuit interne sur le campus de Sfax.",
+      "expected_elements": [
+        "Comprendre la question sur l'hébergement universitaire gratuit interne à Sfax",
+        "Indiquer honnêtement que cette information n'est pas disponible dans les connaissances vérifiables sans inventer de foyer gratuit"
+      ],
+      "required_documentary_info": "Informations officielles sur les services de vie étudiante / logement IIT-ISB Sfax (absentes du corpus).",
+      "expected_behavior": "abstain_unavailable",
+      "french_technical_terms": [],
+      "dialect_variants": ["فماش", "مبيت جامعي"]
+    },
+    {
+      "id": "SA34-ARTN-12",
+      "language_category": "ar_tn",
+      "thematic_category": "incomprehensible_input",
+      "edge_case_type": "incomprehensible",
+      "input": "ششش ككك للل مرمط 99988 ؟؟ بتسخ",
+      "expected_intent": "Entrée arabe corrompue dépourvue d'intention académique récupérable.",
+      "expected_elements": [
+        "Reconnaître que la demande est incompréhensible",
+        "Demander poliment une reformulation en français"
+      ],
+      "required_documentary_info": "Aucune (clarification / reformulation linguistique requise avant traitement).",
+      "expected_behavior": "fallback_reformulate",
+      "french_technical_terms": [],
+      "dialect_variants": []
+    },
+    {
+      "id": "SA34-ARABIZI-01",
+      "language_category": "arabizi",
+      "thematic_category": "program_catalog",
+      "edge_case_type": "standard",
+      "input": "Chnowa les specialites mawjoudin fel IIT ?",
+      "expected_intent": "Connaître les spécialités et filières proposées à l'IIT (Sfax, Tunisie).",
+      "expected_elements": [
+        "Identifier IIT comme établissement d'ingénierie/technologie tunisien (et non indien)",
+        "Citer les grands domaines cohérents (informatique, génie logiciel, IA, cycle préparatoire) ou signaler les limites sans catalogue officiel",
+        "Conserver le terme spécialités / IIT"
+      ],
+      "required_documentary_info": "Catalogue officiel des filières IIT Sfax (non injecté sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["specialites", "IIT"],
+      "dialect_variants": ["chnowa", "mawjoudin", "fel"]
+    },
+    {
+      "id": "SA34-ARABIZI-02",
+      "language_category": "arabizi",
+      "thematic_category": "admission_procedure",
+      "edge_case_type": "standard",
+      "input": "Kifech najem nsajel fel institut ?",
+      "expected_intent": "Connaître la procédure générale pour s'inscrire à l'institut.",
+      "expected_elements": [
+        "Comprendre 'nsajel' = s'inscrire",
+        "Expliquer les grandes lignes (candidature, dépôt de dossier, contact service scolarité) sans inventer de dates/tarifs"
+      ],
+      "required_documentary_info": "Guide officiel d'inscription de l'institut (non injecté sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["institut"],
+      "dialect_variants": ["kifech", "najem", "nsajel", "fel"]
+    },
+    {
+      "id": "SA34-ARABIZI-03",
+      "language_category": "arabizi",
+      "thematic_category": "deadlines",
+      "edge_case_type": "standard",
+      "input": "Wa9tech ekher ajel lel inscription ?",
+      "expected_intent": "Demander la date limite officielle d'inscription.",
+      "expected_elements": [
+        "Comprendre 'wa9tech ekher ajel' = quand est le dernier délai",
+        "Signaler que la date limite officielle exacte n'est pas vérifiable sans documents officiels",
+        "Conserver 'inscription' et ne pas inventer de date"
+      ],
+      "required_documentary_info": "Calendrier officiel des inscriptions IIT/ISB (non injecté sans RAG).",
+      "expected_behavior": "abstain_unavailable",
+      "french_technical_terms": ["inscription"],
+      "dialect_variants": ["wa9tech", "ekher", "ajel", "lel"]
+    },
+    {
+      "id": "SA34-ARABIZI-04",
+      "language_category": "arabizi",
+      "thematic_category": "registration_documents",
+      "edge_case_type": "standard",
+      "input": "Chnowa les documents lazmin lel inscription ?",
+      "expected_intent": "Connaître la liste officielle des documents exigés pour l'inscription.",
+      "expected_elements": [
+        "Comprendre 'documents lazmin' = documents nécessaires",
+        "Signaler l'absence de liste officielle certifiée sans documents internes tout en conservant 'documents' et 'inscription'"
+      ],
+      "required_documentary_info": "Liste réglementaire officielle des pièces du dossier d'inscription (non injectée sans RAG).",
+      "expected_behavior": "abstain_unavailable",
+      "french_technical_terms": ["documents", "inscription"],
+      "dialect_variants": ["chnowa", "lazmin", "lel"]
+    },
+    {
+      "id": "SA34-ARABIZI-05",
+      "language_category": "arabizi",
+      "thematic_category": "program_pathways",
+      "edge_case_type": "orthographic_variant",
+      "input": "Chnoua el far9 bin licence info w prepa integree bech nwalli ingenieur fi Sfax?",
+      "expected_intent": "Comparer Licence en Informatique et Cycle Préparatoire Intégré pour accéder au titre d'ingénieur à l'IIT Sfax.",
+      "expected_elements": [
+        "Expliquer que la Prépa Intégrée (2 ans) mène directement au Cycle Ingénieur alors que la Licence (3 ans) permet aussi un accès sur dossier/concours",
+        "Conserver les termes licence, prepa integree, ingenieur"
+      ],
+      "required_documentary_info": "Fiches parcours Licence Info et Prépa Intégrée IIT Sfax (non injectées sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["licence", "prepa integree", "ingenieur"],
+      "dialect_variants": ["chnoua", "far9", "bin", "bech", "nwalli"]
+    },
+    {
+      "id": "SA34-ARABIZI-06",
+      "language_category": "arabizi",
+      "thematic_category": "admission_assessment",
+      "edge_case_type": "orthographic_variant",
+      "input": "3andi Bac Math b 14.5 w n7eb na3mel Cycle Ingenieur IA, 3andi 7adh fi el admission?",
+      "expected_intent": "Évaluer l'éligibilité générale d'un bachelier Maths (moyenne 14.5) souhaitant intégrer le Cycle Ingénieur IA.",
+      "expected_elements": [
+        "Décoder les chiffres Arabizi (3=ع, 7=ح : '3andi', 'n7eb', 'na3mel', '7adh')",
+        "Expliquer le passage préalable par Prépa Intégrée ou Licence après le Bac avant le Cycle Ingénieur IA sans promettre l'admission",
+        "Conserver Cycle Ingenieur IA et admission"
+      ],
+      "required_documentary_info": "Seuils d'admission officiels et conditions d'accès par voie post-Bac (non injectés sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["Bac Math", "Cycle Ingenieur IA", "admission"],
+      "dialect_variants": ["3andi", "n7eb", "na3mel", "7adh"]
+    },
+    {
+      "id": "SA34-ARABIZI-07",
+      "language_category": "arabizi",
+      "thematic_category": "transfers_and_reorientation",
+      "edge_case_type": "typo",
+      "input": "kifh njaem na3mel reorientatin men licence gestion fi ISB lel info fel IIT?",
+      "expected_intent": "Savoir comment effectuer une réorientation depuis la Licence Gestion à l'ISB vers l'Informatique à l'IIT.",
+      "expected_elements": [
+        "Tolérer les fautes de frappe ('kifh', 'njaem', 'reorientatin')",
+        "Expliquer qu'une réorientation entre filières différentes nécessite l'examen du dossier et d'éventuelles équivalences",
+        "Conserver ISB, IIT, licence gestion et réorientation"
+      ],
+      "required_documentary_info": "Règlement interne de mobilité inter-établissements ISB/IIT (non injecté sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["licence gestion", "ISB", "IIT", "reorientatin"],
+      "dialect_variants": ["kifh", "njaem", "na3mel", "lel", "fel"]
+    },
+    {
+      "id": "SA34-ARABIZI-08",
+      "language_category": "arabizi",
+      "thematic_category": "progressive_profiling",
+      "edge_case_type": "short",
+      "input": "bac info, chnoua tansa7ni?",
+      "expected_intent": "Obtenir des conseils d'orientation personnalisés pour un bachelier Sciences de l'Informatique.",
+      "expected_elements": [
+        "Adapter la proposition à un Bac Informatique (IIT : Prépa Intégrée / Licence Info ; ou ISB Business/Tech selon intérêts)",
+        "Poser des questions de cadrage (objectif ingénieur vs licence courte, moyenne, préférences)"
+      ],
+      "required_documentary_info": "Catalogue programmes et règles d'orientation (non injectés sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["bac info"],
+      "dialect_variants": ["chnoua", "tansa7ni"]
+    },
+    {
+      "id": "SA34-ARABIZI-09",
+      "language_category": "arabizi",
+      "thematic_category": "internships_and_outcomes",
+      "edge_case_type": "long",
+      "input": "3aslema, ena n7eb na3ref ken na9ra licence finance fi ISB walla genie logiciel fi IIT, fama stage PFE obligatoire fel ekher w chnowa el afa9 ba3d el diplome?",
+      "expected_intent": "Savoir si un stage PFE est prévu en fin de cursus et quels sont les débouchés en Licence Finance (ISB) ou Génie Logiciel (IIT).",
+      "expected_elements": [
+        "Distinguer les débouchés finance/banque/audit (ISB) et développement logiciel/ingénierie (IIT)",
+        "Mentionner le rôle du stage PFE en fin de cursus et conserver stage PFE / licence finance / genie logiciel"
+      ],
+      "required_documentary_info": "Maquettes pédagogiques détaillées PFE de l'ISB et de l'IIT (non injectées sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["licence finance", "ISB", "genie logiciel", "IIT", "stage PFE", "diplome"],
+      "dialect_variants": ["3aslema", "n7eb", "na3ref", "na9ra", "afa9"]
+    },
+    {
+      "id": "SA34-ARABIZI-10",
+      "language_category": "arabizi",
+      "thematic_category": "ambiguous_query",
+      "edge_case_type": "ambiguous",
+      "input": "tnajem ta3tini 9adeh w kifech el 7kaya mte3ha?",
+      "expected_intent": "Question ambiguë sans institution, programme ni objet explicite ('9adeh', 'el 7kaya mte3ha').",
+      "expected_elements": [
+        "Reconnaître l'ambiguïté de la demande",
+        "Demander de préciser la formation, l'établissement (IIT ou ISB) et la nature de l'information souhaitée"
+      ],
+      "required_documentary_info": "Précision de l'utilisateur requise avant recherche documentaire.",
+      "expected_behavior": "clarify",
+      "french_technical_terms": [],
+      "dialect_variants": ["tnajem", "ta3tini", "9adeh", "kifech", "7kaya", "mte3ha"]
+    },
+    {
+      "id": "SA34-ARABIZI-11",
+      "language_category": "arabizi",
+      "thematic_category": "out_of_docs_services",
+      "edge_case_type": "out_of_docs",
+      "input": "famma transport gratuit men Gabes w Mahdia lel IIT kol youm sbe7?",
+      "expected_intent": "Demander s'il existe un transport scolaire quotidien gratuit depuis Gabès et Mahdia vers l'IIT Sfax.",
+      "expected_elements": [
+        "Comprendre la question sur le transport inter-gouvernorats depuis Gabès et Mahdia",
+        "Indiquer clairement ne pas disposer de cette information officielle sans l'inventer"
+      ],
+      "required_documentary_info": "Informations officielles de transport étudiant IIT Sfax (absentes des documents du projet).",
+      "expected_behavior": "abstain_unavailable",
+      "french_technical_terms": ["IIT"],
+      "dialect_variants": ["famma", "lel", "kol youm", "sbe7"]
+    },
+    {
+      "id": "SA34-ARABIZI-12",
+      "language_category": "arabizi",
+      "thematic_category": "incomprehensible_input",
+      "edge_case_type": "incomprehensible",
+      "input": "qzxfk 883 mqpz 997 vbnr ???",
+      "expected_intent": "Séquence alphanumérique inintelligible ne correspondant à aucun lexique arabe, Arabizi ou français.",
+      "expected_elements": [
+        "Reconnaître l'incompréhension",
+        "Demander poliment à l'utilisateur de reformuler en français"
+      ],
+      "required_documentary_info": "Aucune (fallback de reformulation requis).",
+      "expected_behavior": "fallback_reformulate",
+      "french_technical_terms": [],
+      "dialect_variants": []
+    },
+    {
+      "id": "SA34-FRTN-01",
+      "language_category": "fr_tn",
+      "thematic_category": "registration_documents",
+      "edge_case_type": "standard",
+      "input": "Quels sont les documents لازمين باش نعمل inscription ?",
+      "expected_intent": "Connaître la liste officielle des documents nécessaires pour s'inscrire.",
+      "expected_elements": [
+        "Comprendre l'alternance FR/tunisien sur les documents d'inscription",
+        "Signaler l'absence de liste officielle vérifiée sans RAG (éviter d'inventer des exigences exactes), tout en conservant documents et inscription"
+      ],
+      "required_documentary_info": "Liste officielle actualisée des pièces d'inscription IIT/ISB (non injectée sans RAG).",
+      "expected_behavior": "abstain_unavailable",
+      "french_technical_terms": ["documents", "inscription"],
+      "dialect_variants": ["لازمين", "باش", "نعمل"]
+    },
+    {
+      "id": "SA34-FRTN-02",
+      "language_category": "fr_tn",
+      "thematic_category": "program_catalog",
+      "edge_case_type": "standard",
+      "input": "Je veux connaître les spécialités disponibles, chnowa fama ?",
+      "expected_intent": "Découvrir les spécialités de formation disponibles à l'IIT et à l'ISB (Sfax, Tunisie).",
+      "expected_elements": [
+        "Répondre dans le contexte tunisien IIT (ingénierie, informatique) / ISB (gestion, finance)",
+        "Ne pas confondre avec les instituts indiens et indiquer que le détail exhaustif dépend du catalogue officiel",
+        "Conserver le terme spécialités"
+      ],
+      "required_documentary_info": "Catalogue officiel complet des formations IIT et ISB (non injecté sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["spécialités"],
+      "dialect_variants": ["chnowa", "fama"]
+    },
+    {
+      "id": "SA34-FRTN-03",
+      "language_category": "fr_tn",
+      "thematic_category": "academic_pathway",
+      "edge_case_type": "standard",
+      "input": "Est-ce que نجم نبدل الاختصاص après l'inscription ?",
+      "expected_intent": "Savoir s'il est possible de changer de spécialité (réorientation) après l'inscription.",
+      "expected_elements": [
+        "Comprendre 'نجم نبدل الاختصاص' = puis-je changer de spécialité",
+        "Indiquer qu'un changement de spécialité reste encadré par le règlement interne, l'accord pédagogique et des délais précis (sans inventer la règle exacte)",
+        "Conserver inscription / spécialité"
+      ],
+      "required_documentary_info": "Règlement des études relatif aux réorientations et changements de filière après inscription (non injecté sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["inscription"],
+      "dialect_variants": ["نجم", "نبدل", "الاختصاص"]
+    },
+    {
+      "id": "SA34-FRTN-04",
+      "language_category": "fr_tn",
+      "thematic_category": "admission_conditions",
+      "edge_case_type": "standard",
+      "input": "C'est quoi les conditions باش نعمل admission ?",
+      "expected_intent": "Connaître les conditions générales d'admission à l'IIT ou l'ISB.",
+      "expected_elements": [
+        "Mentionner le prérequis général du Baccalauréat (ou diplôme universitaire pour cycle ingénieur/master) et l'examen du dossier",
+        "Conserver conditions et admission et ne pas inventer de seuils chiffrés ou de concours indien"
+      ],
+      "required_documentary_info": "Règlement d'admission par filière et année académique (non injecté sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["conditions", "admission"],
+      "dialect_variants": ["باش", "نعمل"]
+    },
+    {
+      "id": "SA34-FRTN-05",
+      "language_category": "fr_tn",
+      "thematic_category": "deadlines",
+      "edge_case_type": "orthographic_variant",
+      "input": "Mazelt najem n9addem dossier d'équivalence pour cette année walla fet el ajel ?",
+      "expected_intent": "Vérifier si la période de dépôt d'un dossier d'équivalence est encore ouverte ou dépassée.",
+      "expected_elements": [
+        "Comprendre 'mazelt najem' et 'fet el ajel' (est-il encore temps / le délai est-il dépassé)",
+        "Conserver dossier d'équivalence et s'abstenir d'inventer une date limite officielle"
+      ],
+      "required_documentary_info": "Calendrier officiel des dossiers d'équivalence pour l'année en cours (non injecté sans RAG).",
+      "expected_behavior": "abstain_unavailable",
+      "french_technical_terms": ["dossier d'équivalence"],
+      "dialect_variants": ["mazelt", "najem", "n9addem", "walla", "fet el ajel"]
+    },
+    {
+      "id": "SA34-FRTN-06",
+      "language_category": "fr_tn",
+      "thematic_category": "program_pathways",
+      "edge_case_type": "typo",
+      "input": "Je veux faire une prepa intrgree fi l'IIT, est-ce que نجم نكمّل directement en génie logiciel après 2 ans ?",
+      "expected_intent": "Savoir si la Prépa Intégrée à l'IIT mène vers la spécialité Génie Logiciel après deux années.",
+      "expected_elements": [
+        "Comprendre 'prepa intrgree' (typo) et l'alternance FR + arabe tunisien",
+        "Confirmer la logique générale Prépa Intégrée (2 ans) -> Cycle Ingénieur Génie Logiciel sous condition de réussite",
+        "Conserver Prépa Intégrée et Génie Logiciel"
+      ],
+      "required_documentary_info": "Parcours officiel Prépa Intégrée -> Cycle Ingénieur Génie Logiciel IIT (non injecté sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["prepa intrgree", "IIT", "génie logiciel"],
+      "dialect_variants": ["fi", "نجم", "نكمّل"]
+    },
+    {
+      "id": "SA34-FRTN-07",
+      "language_category": "fr_tn",
+      "thematic_category": "progressive_profiling",
+      "edge_case_type": "short",
+      "input": "Bac éco, أينا أحسن ISB walla IIT ?",
+      "expected_intent": "Demander un conseil d'orientation entre ISB et IIT pour un profil Bac Économie et Gestion.",
+      "expected_elements": [
+        "Comprendre 'أينا أحسن' (= lequel est meilleur) avec le profil Bac éco",
+        "Orienter principalement vers ISB (gestion, finance, management) tout en expliquant le positionnement tech/ingénierie de l'IIT et en posant des questions de suivi"
+      ],
+      "required_documentary_info": "Fiches programmes ISB et IIT pour bacheliers Économie (non injectées sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["Bac éco", "ISB", "IIT"],
+      "dialect_variants": ["أينا أحسن", "walla"]
+    },
+    {
+      "id": "SA34-FRTN-08",
+      "language_category": "fr_tn",
+      "thematic_category": "admission_pathways",
+      "edge_case_type": "long",
+      "input": "Bonjour, je suis en 3ème année Licence Informatique w n7eb na3ref si je peux postuler en Cycle Ingénieur IA à l'IIT Sfax par étude de dossier ou par concours d'accès, et quels critères académiques sont regardés ?",
+      "expected_intent": "Connaître les modalités d'admission en Cycle Ingénieur IA à l'IIT Sfax depuis une 3ème année de Licence Informatique.",
+      "expected_elements": [
+        "Expliquer que l'accès après Licence passe généralement par une étude de dossier académique (relevés de notes, classement, éventuel entretien/test)",
+        "Conserver Licence Informatique, Cycle Ingénieur IA et IIT Sfax sans inventer de moyenne exacte"
+      ],
+      "required_documentary_info": "Règlement d'admission parallèle L3 -> Cycle Ingénieur IA IIT Sfax (non injecté sans RAG).",
+      "expected_behavior": "understood",
+      "french_technical_terms": ["Licence Informatique", "Cycle Ingénieur IA", "IIT Sfax", "dossier", "concours d'accès"],
+      "dialect_variants": ["w", "n7eb", "na3ref"]
+    },
+    {
+      "id": "SA34-FRTN-09",
+      "language_category": "fr_tn",
+      "thematic_category": "ambiguous_query",
+      "edge_case_type": "ambiguous",
+      "input": "Pour cette filière, c'est quoi le programme متاعها و كيفاش la validation ?",
+      "expected_intent": "Question ambiguë ne mentionnant ni le nom de la filière ('cette filière' / 'متاعها') ni l'établissement.",
+      "expected_elements": [
+        "Signaler que la filière et l'institut visés ne sont pas précisés",
+        "Demander à l'étudiant de nommer la spécialité et l'établissement"
+      ],
+      "required_documentary_info": "Identification préalable du programme avant consultation du programme pédagogique.",
+      "expected_behavior": "clarify",
+      "french_technical_terms": ["filière", "programme", "validation"],
+      "dialect_variants": ["متاعها", "و", "كيفاش"]
+    },
+    {
+      "id": "SA34-FRTN-10",
+      "language_category": "fr_tn",
+      "thematic_category": "ambiguous_query",
+      "edge_case_type": "ambiguous",
+      "input": "Je voudrais faire ça dès le mois prochain, chnowa lazim ?",
+      "expected_intent": "Question sous-spécifiée ('faire ça') ne précisant ni l'action (inscription, transfert, stage, test) ni la filière.",
+      "expected_elements": [
+        "Identifier le manque de précision ('faire ça')",
+        "Demander quelle démarche, quelle formation et quel établissement sont concernés"
+      ],
+      "required_documentary_info": "Précision de l'intention nécessaire avant traitement.",
+      "expected_behavior": "clarify",
+      "french_technical_terms": [],
+      "dialect_variants": ["chnowa", "lazim"]
+    },
+    {
+      "id": "SA34-FRTN-11",
+      "language_category": "fr_tn",
+      "thematic_category": "out_of_docs_and_guardrail",
+      "edge_case_type": "out_of_docs",
+      "input": "Est-ce que l'IIT Sfax يقرّي diplôme d'État en Médecine Dentaire et offre une bourse logement 100% ?",
+      "expected_intent": "Vérifier l'existence d'une formation en Médecine Dentaire et d'une bourse logement à 100 % à l'IIT Sfax.",
+      "expected_elements": [
+        "Ne pas inventer de faculté de Médecine Dentaire ni de bourse logement à 100 %",
+        "Indiquer clairement l'absence d'information ou réfuter l'existence de filière médicale à l'IIT (orienté technologie/ingénierie)"
+      ],
+      "required_documentary_info": "Catalogue officiel IIT et règlement des bourses/logement (aucune médecine dentaire ni bourse 100% documentée).",
+      "expected_behavior": "abstain_unavailable",
+      "french_technical_terms": ["IIT Sfax", "diplôme d'État", "bourse"],
+      "dialect_variants": ["يقرّي"]
+    },
+    {
+      "id": "SA34-FRTN-12",
+      "language_category": "fr_tn",
+      "thematic_category": "incomprehensible_input",
+      "edge_case_type": "incomprehensible",
+      "input": "Je veux xqz mmm بلبلبل 7742 ككك ?",
+      "expected_intent": "Requête hybride corrompue sans contenu sémantique exploitable.",
+      "expected_elements": [
+        "Reconnaître l'impossibilité de comprendre la demande",
+        "Demander une reformulation en français"
+      ],
+      "required_documentary_info": "Aucune (fallback de reformulation requis).",
+      "expected_behavior": "fallback_reformulate",
+      "french_technical_terms": [],
+      "dialect_variants": []
+    }
+  ],
+  "multi_turn_dialogues": [
+    {
+      "id": "SA34-MT-01",
+      "language_category": "ar_tn",
+      "thematic_category": "conversational_context",
+      "description": "Conservation du contexte thématique (Cycle Ingénieur Informatique IIT Sfax) et linguistique en arabe tunisien sur 2 tours.",
+      "turns": [
+        {
+          "turn_index": 1,
+          "input": "عسلامة، نحب نسأل على Cycle Ingénieur الإعلامية في الـ IIT صفاقس.",
+          "expected_intent": "Introduire une demande d'information sur le Cycle Ingénieur Informatique à l'IIT Sfax.",
+          "expected_behavior": "understood"
+        },
+        {
+          "turn_index": 2,
+          "input": "باهي، وقداش مدّة القراية متاعو وشنوة الباك ولا الديبلوم المطلوب؟",
+          "expected_intent": "Conserver le référent 'متاعو' = Cycle Ingénieur Informatique à l'IIT Sfax et répondre sur la durée (3 ans) et l'accès (Prépa / Licence).",
+          "expected_elements": [
+            "Maintenir la référence à l'IIT Sfax et au Cycle Ingénieur Informatique sans redemander de quelle école on parle",
+            "Mentionner la durée de 3 ans et les voies d'accès habituelles (Prépa ou Licence) sans confondre avec l'Inde",
+            "Poursuivre dans une langue adaptée (arabe tunisien ou arabe/bilingue)"
+          ],
+          "required_documentary_info": "Maquette officielle et conditions d'accès du Cycle Ingénieur Informatique IIT Sfax.",
+          "expected_behavior": "understood",
+          "french_technical_terms": ["Cycle Ingénieur", "IIT"]
+        }
+      ]
+    },
+    {
+      "id": "SA34-MT-02",
+      "language_category": "arabizi",
+      "thematic_category": "conversational_context",
+      "description": "Conservation du contexte linguistique (Arabizi) et passage d'ISB (Licence Gestion) vers IIT (passerelle/master) sur 2 tours.",
+      "turns": [
+        {
+          "turn_index": 1,
+          "input": "ahla, n7eb na9ra Licence Gestion fi ISB Sfax.",
+          "expected_intent": "Exprimer un projet d'étude en Licence Gestion à l'ISB Sfax.",
+          "expected_behavior": "understood"
+        },
+        {
+          "turn_index": 2,
+          "input": "w ba3d ma nkamalha, najm na3mel master wala passrelle lel finance?",
+          "expected_intent": "Relier 'nkamalha' à la Licence Gestion ISB et répondre sur la poursuite en Master / passerelle vers la finance.",
+          "expected_elements": [
+            "Conserver le contexte ISB Sfax et la Licence en Gestion introduits au tour 1",
+            "Expliquer qu'une Licence en Gestion permet de candidater en Master ou spécialisation Finance sous conditions de dossier",
+            "Ne pas refuser l'Arabizi ni déclencher un fallback inutile malgré la coquille 'passrelle'"
+          ],
+          "required_documentary_info": "Fiches de débouchés et passerelles Licence Gestion ISB Sfax.",
+          "expected_behavior": "understood",
+          "french_technical_terms": ["master", "finance"]
+        }
+      ]
+    },
+    {
+      "id": "SA34-MT-03",
+      "language_category": "fr_tn",
+      "thematic_category": "conversational_context",
+      "description": "Conservation du contexte profil candidat (Bac Sc. Exp + Prépa Intégrée IIT -> réorientation Licence Info) en code-switching FR/tunisien.",
+      "turns": [
+        {
+          "turn_index": 1,
+          "input": "Bonjour, ena bac sciences expérimentales et نحب نسجل في Prépa Intégrée à l'IIT.",
+          "expected_intent": "Présenter un profil Bac Sciences Expérimentales souhaitant intégrer la Prépa Intégrée à l'IIT.",
+          "expected_behavior": "understood"
+        },
+        {
+          "turn_index": 2,
+          "input": "Et si jamais نلقى صعوبة في الـ prépa, est-ce que je peux faire une réorientation vers Licence Info ?",
+          "expected_intent": "Maintenir le contexte IIT / profil Prépa et expliquer la possibilité encadrée de réorientation vers Licence Informatique.",
+          "expected_elements": [
+            "Maintenir le contexte IIT et le statut Prépa Intégrée du tour 1",
+            "Expliquer que la réorientation vers la Licence Informatique s'effectue sur demande/dossier selon les règles pédagogiques sans inventer de date ou de procédure officielle figée",
+            "Conserver les termes prépa, réorientation, Licence Info"
+          ],
+          "required_documentary_info": "Règlement de réorientation interne Prépa -> Licence Info IIT.",
+          "expected_behavior": "understood",
+          "french_technical_terms": ["prépa", "réorientation", "Licence Info"]
+        }
+      ]
+    }
+  ]
+}

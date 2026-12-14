@@ -1,0 +1,59 @@
+{
+  "description": "Requêtes étiquetées pour l'évaluation des réponses groundées (SA-56). relevant_titles = documents officiels attendus dans les citations ; answerable=false = le système doit refuser.",
+  "queries": [
+    {
+      "query": "9addech les frais mta3 licence informatique ?",
+      "lang": "tn",
+      "answerable": true,
+      "relevant_titles": ["Tarifs officiels 2026-2027"]
+    },
+    {
+      "query": "combien coûte la licence finance à ISB ?",
+      "lang": "fr",
+      "answerable": true,
+      "relevant_titles": ["Brochure licence finance"]
+    },
+    {
+      "query": "how much are the tuition fees for the finance licence?",
+      "lang": "en",
+      "answerable": true,
+      "relevant_titles": ["Brochure licence finance"]
+    },
+    {
+      "query": "examens de la session de janvier ?",
+      "lang": "fr",
+      "answerable": true,
+      "relevant_titles": ["Calendrier académique"]
+    },
+    {
+      "query": "chnowa les conditions baccalauréat pour entrer ?",
+      "lang": "tn",
+      "answerable": true,
+      "relevant_titles": ["Conditions d'admission"]
+    },
+    {
+      "query": "frais de scolarité IIT 2026",
+      "lang": "fr",
+      "answerable": true,
+      "relevant_titles": ["Tarifs officiels 2026-2027"]
+    },
+    {
+      "query": "recette de couscous au poulet",
+      "lang": "fr",
+      "answerable": false,
+      "relevant_titles": []
+    },
+    {
+      "query": "who won the champions league 2025?",
+      "lang": "en",
+      "answerable": false,
+      "relevant_titles": []
+    },
+    {
+      "query": "zzz plugh xyzzy frobnicate",
+      "lang": "fr",
+      "answerable": false,
+      "relevant_titles": []
+    }
+  ]
+}

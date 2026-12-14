@@ -1,0 +1,22 @@
+[
+  {"query": "Quels sont les frais de scolarité de la licence informatique ?", "lang": "fr", "relevant": ["tarifs:1"]},
+  {"query": "9addech les frais du cycle ingénieur GLID ?", "lang": "arabizi", "relevant": ["tarifs:1"]},
+  {"query": "3addech tarif licence informatique?", "lang": "arabizi", "relevant": ["tarifs:1"]},
+  {"query": "promotion étudiants boursiers 2026-2027", "lang": "fr", "relevant": ["tarifs:2"]},
+  {"query": "متى تبدأ دورة امتحانات يناير ؟", "lang": "ar", "relevant": ["calendrier:1"]},
+  {"query": "when does the June exam session start?", "lang": "en", "relevant": ["calendrier:1"]},
+  {"query": "inscription examens décembre", "lang": "fr", "relevant": ["calendrier:2"]},
+  {"query": "chourta el 9oboul fi cycle préparatoire?", "lang": "arabizi", "relevant": ["admission:1"]},
+  {"query": "moyenne minimale baccalauréat admission", "lang": "fr", "relevant": ["admission:1"]},
+  {"query": "concours cycle ingénieur admission", "lang": "fr", "relevant": ["admission:2"]},
+  {"query": "tuition fee finance licence ISB", "lang": "en", "relevant": ["brochure:1"]},
+  {"query": "métiers banque assurance finance", "lang": "fr", "relevant": ["brochure:2"]},
+  {"query": "9addech les frais mta3 licence informatique ?", "lang": "tn", "relevant": ["tarifs:1"]},
+  {"query": "chhal soum el mon7a mta3 les boursiers ?", "lang": "tn", "relevant": ["tarifs:2"]},
+  {"query": "imta tebda el imtihanet mta3 جانفي ?", "lang": "tn", "relevant": ["calendrier:1"]},
+  {"query": "win najem nsajel rouhi fel imtihanet mta3 juin ?", "lang": "tn", "relevant": ["calendrier:2"]},
+  {"query": "chnouwa chourout el 9oboul mta3 bac ?", "lang": "tn", "relevant": ["admission:1"]},
+  {"query": "kifeh najem nsajel fil concours cycle ingénieur ?", "lang": "tn", "relevant": ["admission:2"]},
+  {"query": "9addech les frais mta3 licence finance ISB ?", "lang": "tn", "relevant": ["brochure:1"]},
+  {"query": "imtihanet juin imta ?", "lang": "tn", "relevant": ["calendrier:2"]}
+]

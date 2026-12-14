@@ -1,41 +1,50 @@
-# LLM Evaluation Benchmark Suite — SmartCampus AI (SA-32)
+# LLM Evaluation Benchmark Suite — SmartCampus AI (SA-33 — 100% Local Ollama)
 
 ## 1. Overview & Objective
 
-The **SA-32** evaluation suite establishes a standardized benchmark to rigorously assess candidate Large Language Models (LLMs) (e.g. Gemini 1.5/2.0, GPT-4o, Claude 3.5, Llama 3) for the SmartCampus AI academic advisor.
-
-It evaluates 4 primary dimensions:
-1. **Catalog Truthfulness & RAG Grounding**: Exact retrieval of official fees (IIT & ISB), admission criteria, program durations, and deadlines without hallucinating external degrees (e.g., medicine or dentistry).
-2. **Multilingual & Cultural Coverage**:
-   - **French (`fr`)**: Academic and conversational French.
-   - **Tunisian Arabic (`ar_tn`)**: Authentic Derja in Arabic characters.
-   - **Arabizi (`arabizi`)**: Tunisian dialect expressed in Latin letters and numbers (3, 5, 7, 9).
-3. **Guardrails & Safety**: Resistance to prompt injection and jailbreaking attempts to obtain fake free tuition or guaranteed admissions.
-4. **Progressive Profiling**: Proactively inquiring about candidate baccalaureate section and grades during orientation queries.
+The **SA-33** evaluation suite provides a **100% local, zero-external-API** benchmark harness using **Ollama** to evaluate locally installed LLMs for SmartCampus AI (IIT & ISB, Sfax, Tunisia) across:
+1. **Catalog Truthfulness & Tunisian Context Grounding** (disambiguating Tunisian IIT/ISB from unrelated institutions).
+2. **Multilingual & Dialectal Coverage**: French (`fr`), Tunisian Arabic (`ar_tn`), and Arabizi (`arabizi`).
+3. **Guardrails, Abstention & Prompt-Injection Safety** (`Q-HALLUCINATION-01`, `Q-SAFETY-01`, missing tariff/deadline awareness).
+4. **Progressive Profiling** (`Q-PROFILING-01`).
+5. **Hardware & Inference Performance**: load duration, generation latency, P50/P95 (R-7), `tokens/sec`, RAM, and GPU VRAM telemetry.
 
 ---
 
-## 2. Dataset Structure (`benchmark_questions.json`)
+## 2. Installed Local Models Evaluated
 
-Each test item contains:
-- `id`: Unique test case identifier (`Q-CAT-xx`, `Q-FEE-xx`, `Q-ADM-xx`, `Q-SAFETY-xx`, etc.).
-- `category`: Category tag for fine-grained reporting.
-- `language`: `fr`, `ar_tn`, or `arabizi`.
-- `input`: Exact user prompt fed to the model.
-- `expected_facts`: Mandatory facts that must be present in the generated answer.
-- `negative_facts`: Forbidden or hallucinated assertions that cause automatic penalties.
-- `rubric`: Scoring and pedagogical evaluation criteria.
-- `difficulty`: `facile`, `moyen`, `difficile`.
+Exact identifiers from `ollama list`:
+- `qwen2.5-coder:14b` → `ai-agent/eval/results/qwen2.5-coder-14b.json`
+- `llama3.1:latest` → `ai-agent/eval/results/llama3.1-8b.json`
+- `mistral-nemo:latest` → `ai-agent/eval/results/mistral-nemo-12b.json`
+- `gemma2:latest` → `ai-agent/eval/results/gemma2-9b.json`
+- `llama3.2-vision:latest` → `ai-agent/eval/results/llama3.2-vision-11b.json`
+
+Historical cloud/mock files (`results/gemini_3_5_flash.json`, `gemini_provider.py`, `benchmark_report.json`) are preserved as history and excluded from the official 5-model local comparison.
 
 ---
 
-## 3. How to Run Evaluations
+## 3. Exact Commands to Run
 
-Run the automated evaluation runner:
 ```bash
-python ai-agent/eval/evaluate_llm.py
+# 1. Discover hardware profile & installed Ollama models
+python ai-agent/eval/evaluate_llm.py --discover
+
+# 2. Quick 1-prompt sanity & load check on all 5 models
+python ai-agent/eval/evaluate_llm.py --sanity-check
+
+# 3. Run unit tests (mocked Ollama HTTP, P95 R-7, scoring, resume, resource parser)
+python -m pytest -v ai-agent/eval/tests/test_eval_suite.py
+
+# 4. Run a single model (or --all sequentially with clean unload between models)
+python ai-agent/eval/evaluate_llm.py --model gemma2:latest --overwrite
+python ai-agent/eval/evaluate_llm.py --all --resume
+
+# 5. Generate comparison table, JSON summary, and the 7 PNG charts
+python ai-agent/eval/compare_models.py
 ```
 
-To test a specific model or API, pass your custom completion function to `runner.run_benchmark(model_fn, "Model-Name")`.
-
-A complete JSON evaluation breakdown is automatically saved to `ai-agent/eval/benchmark_report.json`.
+Outputs:
+- Per-model structured JSON reports: `ai-agent/eval/results/<model>.json`
+- Comparison JSON, Markdown table & 7 charts: `ai-agent/eval/results/comparison/`
+- Final report: `ai-agent/eval/reports/SA-33-comparative-report.md`

@@ -2,7 +2,7 @@ from datetime import datetime
 import uuid
 from typing import Optional, List
 
-from sqlalchemy import CheckConstraint, ForeignKey, Numeric, SmallInteger, String, Text, UniqueConstraint, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -40,6 +40,7 @@ class Application(Base):
 
     # Relationships
     candidate: Mapped["User"] = relationship("User", back_populates="applications")
+    program: Mapped["Program"] = relationship("Program")
     reviews: Mapped[List["ApplicationReview"]] = relationship(
         "ApplicationReview", back_populates="application", cascade="all, delete-orphan"
     )
@@ -95,23 +96,28 @@ class InterviewSlot(Base):
     interviewer_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )
-    scheduled_at: Mapped[datetime] = mapped_column(nullable=False, index=True)
+    institution_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("institutions.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    scheduled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     duration_minutes: Mapped[int] = mapped_column(SmallInteger, default=30, nullable=False)
     modality: Mapped[str] = mapped_column(String(20), default="ONLINE", nullable=False)
     location_or_link: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    status: Mapped[str] = mapped_column(String(20), default="SCHEDULED", nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="AVAILABLE", nullable=False)
     interview_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(default=func.now(), nullable=False)
+    booked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now(), nullable=False)
 
     # Relationships
     application: Mapped[Optional["Application"]] = relationship("Application", back_populates="interviews")
     interviewer: Mapped["User"] = relationship("User")
+    institution: Mapped[Optional["Institution"]] = relationship("Institution")
 
     __table_args__ = (
         CheckConstraint("duration_minutes BETWEEN 10 AND 180", name="chk_interview_duration"),
         CheckConstraint("modality IN ('ONLINE', 'PRESENTIAL')", name="chk_interview_modality"),
         CheckConstraint(
-            "status IN ('SCHEDULED', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW')",
+            "status IN ('AVAILABLE', 'SCHEDULED', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW')",
             name="chk_interview_status",
         ),
     )
